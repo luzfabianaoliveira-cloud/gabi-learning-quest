@@ -226,17 +226,49 @@ h3{font-size:12.5px;text-transform:uppercase;letter-spacing:1.4px;font-weight:90
 .reps{display:flex;gap:8px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}.reps button{background:#fff;border:1px solid var(--line);border-bottom:4px solid var(--edge);border-radius:12px;padding:8px 12px;font-weight:900;font-size:17px;box-shadow:var(--e1)}.reps button.on{background:var(--code);color:#fff;border-color:var(--code2)}
 .tl.wd{font-size:17px;font-weight:800;padding:10px 12px}
 .intro{display:flex;gap:12px;align-items:center}
+
+/* v5: plan, lesson layout */
+.top .kr-pill{position:static;box-shadow:none;border:1px solid var(--line);border-bottom:3px solid var(--edge);padding:5px 10px 5px 6px;font-size:14px;flex:none}
+.top .kr-pill .kr-ring{width:22px;height:22px}.top .kr-pill .kr-ring i{width:15px;height:15px;font-size:10px}
+@media (max-width:520px){.top .chip[title=Streak]{display:none}.ttl{font-size:16px}}
+.toast{font-size:14px;padding:8px 14px;top:74px;max-width:min(92vw,420px)}
+.plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.plancard{background:#fff;border:1px solid var(--line);border-bottom:4px solid var(--edge);border-radius:var(--r2);padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:var(--e1)}
+.plancard .pic{font-size:30px;line-height:1}.plancard b{font-size:14px;font-weight:900;text-align:center}.plancard small{font-size:12px;color:var(--mute);font-weight:800}
+.plancard .mbar,.row .mbar.wide{width:100%;max-width:none;margin:0}.row .mbar.wide{display:block;margin-top:6px;background:var(--line)}
+.row.plan{background:linear-gradient(135deg,#fff,#f6f0ff);border-color:#d9c8fb}.row .cnt{font-weight:900;color:var(--pur)}
+.mbar{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.mbar i{display:block;height:100%;background:linear-gradient(90deg,var(--pur),#a78bfa)}
+.tbl .mbar{background:#fde2e6}.tbl .mbar i{background:var(--ok)}
+.path{display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 0 8px}
+.node{display:flex;flex-direction:column;align-items:center;gap:4px;transform:translateX(var(--off));max-width:220px}
+.node .bub{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:32px;background:#fff;border:1px solid var(--line);border-bottom:6px solid var(--edge);box-shadow:var(--e1)}
+.node .lbl{font-size:13px;font-weight:800;text-align:center;color:var(--mute);line-height:1.25}.node .lbl b{display:block;color:var(--pur);font-size:12px;letter-spacing:1px}
+.node.done .bub{background:var(--gold);border-color:#f59e0b;color:#7c2d12;font-weight:900}
+.node.next .bub{background:var(--pur);border-color:var(--pur2);color:#fff;width:84px;height:84px;font-size:38px;animation:pulse 1.6s infinite}
+.node.next .lbl{color:var(--ink)}.node.lock .bub{filter:grayscale(1);opacity:.55}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(124,58,237,.45)}50%{box-shadow:0 0 0 12px rgba(124,58,237,0)}}
+.tip.ok{background:#e8fbe0;border-color:#b8f28b}
+.proud{font-weight:800;color:var(--pur);font-size:15px;margin:6px 0 0}
+.qhead{display:flex;gap:10px;align-items:flex-start;margin-bottom:14px}.qhead .lola{margin-top:2px}
+.qhead .prompt{flex:1;margin:0;background:#fff;border:1px solid var(--line);border-bottom:4px solid var(--edge);border-radius:4px 18px 18px 18px;padding:12px 16px;box-shadow:var(--e1);font-size:19px}
+.again{display:inline-block;font-size:13px;font-weight:900;color:#b45309;background:#fff7d6;border-radius:8px;padding:2px 8px;margin-bottom:4px}
+.pbar .cnt{font-size:14px;font-weight:900;color:var(--mute);min-width:52px;text-align:right}
+#qa{max-width:760px;margin:0 auto}
+.fbmsg .why{display:block;margin-top:6px;background:rgba(255,255,255,.7);border-radius:12px;padding:8px 12px;font-weight:600;line-height:1.4}
+.foot{border-radius:22px}
+.trace{box-shadow:var(--e1);border:1px solid var(--line)}
 </style></head>
 <body><div id="app"></div>
 <script>
 "use strict";
 /* ================= STATE ================= */
 const KEY='gabi-quest-v1';
-const S=Object.assign({xp:0,streak:0,last:'',dayxp:0,day:'',sound:true,badges:[],best:{},plays:{},traced:[],frOk:0,robot:0,lastAct:null,voiceTip:{},stats:{days:{},act:{}}},JSON.parse(localStorage.getItem(KEY)||'{}'));
+const S=Object.assign({xp:0,streak:0,last:'',dayxp:0,day:'',sound:true,badges:[],best:{},plays:{},traced:[],frOk:0,robot:0,lastAct:null,voiceTip:{},stats:{days:{},act:{}},path:{},month:null},JSON.parse(localStorage.getItem(KEY)||'{}'));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const dstr=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const today=()=>dstr(new Date());
 if(S.day!==today()){S.day=today();S.dayxp=0;save()}
+if(!S.month){S.month={start:today()};save()}
 const GOAL=60;
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
@@ -644,20 +676,22 @@ const LOLA_BAD=['Don\'t worry – read why and try again!','Lola believes in you
 
 /* ================= SCREENS ================= */
 let R={scr:'home'};const app=$('#app');
-function frame(title,body,{nav=true,home=true}={}){const tab=R.tab||'home';
+function frame(title,body,{nav=true,home=true}={}){const tab=R.tab||'home';const kp=document.querySelector('.kr-pill');if(kp)document.body.appendChild(kp);
  app.innerHTML=`<div class="top"><button class="ibtn" id="homeBtn" aria-label="Home">🏠</button><div class="ttl">${title}</div><div class="chip" title="Streak">🔥${S.streak}</div><div class="chip" title="XP">⭐${S.xp}</div><button class="ibtn" id="sndBtn" aria-label="Sound">${S.sound?'🔊':'🔇'}</button></div><main>${body}</main>`+
  (nav?`<nav class="nav"><div class="in">${[['home','🏠','Home'],['ar','ع','Arabic'],['fr','🇫🇷','French'],['rev','📚','Revise'],['code','💻','Code'],['me','📊','Progress']].map(([k,i,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><b ${k==='ar'?'class="ar"':''}>${i}</b>${l}</button>`).join('')}</div></nav>`:'');
+ if(kp)$('.top').insertBefore(kp,$('.top .chip'));app.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>go('path',{sub:b.dataset.plan}));
  $('#homeBtn').onclick=()=>{if(R.inLesson){modal('<h2>Leave this lesson?</h2><p>Your progress in this round will be lost.</p>',[['Keep going','pur'],['Leave','red',()=>{R.inLesson=0;go('home')}]])}else go('home')};
  $('#sndBtn').onclick=()=>{S.sound=!S.sound;save();$('#sndBtn').textContent=S.sound?'🔊':'🔇';if(!S.sound&&hasTTS)speechSynthesis.cancel()};
  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));window.scrollTo(0,0)}
 function go(scr,p={}){clearFoot();if(hasTTS)speechSynthesis.cancel();R=Object.assign({scr},p);R.tab=['home','ar','fr','rev','code','me'].includes(scr)?scr:R.tab||tabOf(p.act);
- ({home:scrHome,ar:()=>scrWorld('ar'),fr:()=>scrWorld('fr'),rev:()=>scrWorld('rev'),code:()=>scrWorld('code'),me:scrMe,levels:scrLevels,letters:scrLetters,letter:scrLetter,frwords:scrFrWords,fralpha:scrFrAlpha,robot:scrRobot})[scr]()}
+ ({home:scrHome,ar:()=>scrWorld('ar'),fr:()=>scrWorld('fr'),rev:()=>scrWorld('rev'),code:()=>scrWorld('code'),path:scrPath,me:scrMe,levels:scrLevels,letters:scrLetters,letter:scrLetter,frwords:scrFrWords,fralpha:scrFrAlpha,robot:scrRobot})[scr]()}
 const tabOf=a=>a?(ACT[a]?ACT[a].w:'home'):'home';
 function bestOf(act){const ks=Object.keys(S.best).filter(k=>k.startsWith(act+':'));return ks.length?Math.max(...ks.map(k=>S.best[k])):0}
 function scrHome(){const pct=Math.min(100,S.dayxp/GOAL*100);const la=S.lastAct&&ACT[S.lastAct.act];
  frame('Hi Gabriela! 👋',`
  ${SCENE}<div class="card hero">${lola(78)}<div style="flex:1"><div style="font-weight:800;font-size:18px">${beltTxt()} · ${S.xp} XP</div><div class="beltrow">${beltSvg(S.xp,130)}<span class="sub" style="margin:0">Next stripe: ${beltOf(S.xp).next} XP</span></div><div class="sub" style="margin:2px 0 0">Daily goal: ${Math.min(S.dayxp,GOAL)} / ${GOAL} XP ${pct>=100?'✅':''}</div><div class="goal"><i style="width:${pct}%"></i></div>${(()=>{const d=((S.stats||{}).days||{})[today()]||{ok:0,bad:0};return `<div class="today"><span>✅ ${d.ok} right today</span><span>❌ ${d.bad} wrong</span></div>`})()}</div></div>
  ${la?`<button class="row" style="margin-top:12px" id="cont"><span class="ic">▶️</span><span class="tx"><span class="nm">Continue: ${la.n}</span><br><span class="sb">${(la.lv.find(l=>l.id===S.lastAct.lv)||{}).name||''}</span></span><span style="font-size:24px">›</span></button>`:''}
+ <h3>📅 My month plan</h3>${planHome()}
  <h3>Learn to read & write</h3>
  <div class="big2"><button class="world w-ar" data-go="ar"><span class="w1 ar">أ ب ت</span><span><span class="w2">Arabic</span><br><span class="w3">Letters, sounds, words</span></span></button>
  <button class="world w-fr" data-go="fr"><span class="w1">Aa Éé</span><span><span class="w2">French</span><br><span class="w3">Léo et Théo words</span></span></button></div>
@@ -666,15 +700,16 @@ function scrHome(){const pct=Math.min(100,S.dayxp/GOAL*100);const la=S.lastAct&&
  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  app.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>openAct(b.dataset.act));
  if(la)$('#cont').onclick=()=>startLesson(S.lastAct.act,S.lastAct.lv)}
-function openAct(k){const a=ACT[k];if(a.lv.length===1&&!a.screen)startLesson(k,a.lv[0].id);else go('levels',{act:k})}
+function openAct(k){const a=ACT[k];if(a.lv.length===1&&!a.screen&&a.w!=='rev')startLesson(k,a.lv[0].id);else go('levels',{act:k})}
 function scrWorld(w){const T={ar:'Arabic ع',fr:'French 🇫🇷',rev:'Exam revision 📚',code:'Code Lab 💻'}[w];let top='';
- if(w==='code')top=`<div class="card intro">${lola(64)}<div><div style="font-weight:900;font-size:18px">Think like a programmer!</div><div class="sub" style="margin:4px 0 0">Programmers plan <b>sequences</b>, use <b>loops</b> to repeat, make choices with <b>if / else</b>, store numbers in <b>variables</b> and <b>debug</b> mistakes. Start with Level 1 in each game.</div></div></div>`;
- if(w==='ar')top=`<button class="row" id="lx"><span class="ic ar" style="font-size:30px">أ ب</span><span class="tx"><span class="nm">Meet the 28 letters</span><br><span class="sb">See, hear and learn every letter · ${S.traced.length}/28 traced</span></span><span style="font-size:24px">›</span></button><div class="tip">💡 Arabic is written from <b>right ➡️ to left ⬅️</b>. Most letters join to the next one, and change shape at the start, middle and end of a word.</div>`;
- if(w==='fr')top=`<div class="big2" style="margin-top:0"><button class="row" id="fa"><span class="ic">🔤</span><span class="tx"><span class="nm">L'alphabet</span><br><span class="sb">Letters & accents</span></span></button><button class="row" id="fw"><span class="ic">🃏</span><span class="tx"><span class="nm">Word cards</span><br><span class="sb">Tap to hear</span></span></button></div>`;
+ if(['ar','fr','code'].includes(w))top+=planRow(w);
+ if(w==='code')top+=`<div class="card intro">${lola(64)}<div><div style="font-weight:900;font-size:18px">Think like a programmer!</div><div class="sub" style="margin:4px 0 0">Programmers plan <b>sequences</b>, use <b>loops</b> to repeat, make choices with <b>if / else</b>, store numbers in <b>variables</b> and <b>debug</b> mistakes. Start with Level 1 in each game.</div></div></div>`;
+ if(w==='ar')top+=`<button class="row" id="lx"><span class="ic ar" style="font-size:30px">أ ب</span><span class="tx"><span class="nm">Meet the 28 letters</span><br><span class="sb">See, hear and learn every letter · ${S.traced.length}/28 traced</span></span><span style="font-size:24px">›</span></button><div class="tip">💡 Arabic is written from <b>right ➡️ to left ⬅️</b>. Most letters join to the next one, and change shape at the start, middle and end of a word.</div>`;
+ if(w==='fr')top+=`<div class="big2" style="margin-top:0"><button class="row" id="fa"><span class="ic">🔤</span><span class="tx"><span class="nm">L'alphabet</span><br><span class="sb">Letters & accents</span></span></button><button class="row" id="fw"><span class="ic">🃏</span><span class="tx"><span class="nm">Word cards</span><br><span class="sb">Tap to hear</span></span></button></div>`;
  frame(T,top+`<h3>${w==='rev'?'Choose a subject':w==='code'?'Coding games':'Games'}</h3><div class="list">${Object.entries(ACT).filter(([,a])=>a.w===w).map(([k,a])=>`<button class="row" data-act="${k}"><span class="ic">${a.ic}</span><span class="tx"><span class="nm">${a.n}</span><br><span class="sb ${/[؀-ۿ]/.test(a.sub)?'ar':''}">${a.sub}</span></span>${starsHtml(bestOf(k))}</button>`).join('')}</div>`);
  app.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>openAct(b.dataset.act));
  if(w==='ar')$('#lx').onclick=()=>go('letters');if(w==='fr'){$('#fa').onclick=()=>go('fralpha');$('#fw').onclick=()=>go('frwords',{t:'animaux'})}}
-function scrLevels(){const a=ACT[R.act];frame(a.ic+' '+a.n,`<p class="sub" style="margin:0 0 12px">Choose a level:</p><div class="list">${a.lv.map(l=>`<button class="row" data-lv="${l.id}"><span class="ic ${l.ar?'ar':''}" style="${l.ar?'font-size:22px':''}">${l.ic||(l.ar?'ع':'⭐')}</span><span class="tx"><span class="nm">${l.name}</span>${l.sub?`<br><span class="sb ${l.ar?'ar':''}" style="${l.ar?'font-size:18px;direction:rtl;display:inline-block':''}">${l.sub}</span>`:''}</span>${starsHtml(S.best[R.act+':'+l.id]||0)}</button>`).join('')}</div>`);
+function scrLevels(){const a=ACT[R.act];const sj=subjOf(R.act);frame(a.ic+' '+a.n,`${a.w==='rev'&&paths()[sj]?planRow(sj):''}<p class="sub" style="margin:12px 0 12px">Or choose any level:</p><div class="list">${a.lv.map(l=>`<button class="row" data-lv="${l.id}"><span class="ic ${l.ar?'ar':''}" style="${l.ar?'font-size:22px':''}">${l.ic||(l.ar?'ع':'⭐')}</span><span class="tx"><span class="nm">${l.name}</span>${l.sub?`<br><span class="sb ${l.ar?'ar':''}" style="${l.ar?'font-size:18px;direction:rtl;display:inline-block':''}">${l.sub}</span>`:''}</span>${starsHtml(S.best[R.act+':'+l.id]||0)}</button>`).join('')}</div>`);
  app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{if(ACT[R.act].screen)go(ACT[R.act].screen,{act:R.act,lv:b.dataset.lv});else startLesson(R.act,b.dataset.lv)})}
 function scrLetters(){R.tab='ar';frame('The Arabic alphabet',`<p class="sub" style="margin:0 0 12px">Tap a letter to see, hear and trace it. ✓ = traced</p><div class="lgrid ar" dir="rtl">${AR.map((x,i)=>`<button data-i="${i}" class="${S.traced.includes(x.l)?'done':''}">${x.l}<small>${x.lat}</small></button>`).join('')}</div>`);
  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>go('letter',{i:+b.dataset.i}))}
@@ -696,21 +731,22 @@ function scrFrAlpha(){R.tab='fr';frame("L'alphabet",`<p class="sub" style="margi
 function scrFrWords(){R.tab='fr';frame('Word cards',`<div class="chips">${Object.entries(FR).map(([k,t])=>`<button data-t="${k}" class="${R.t===k?'on':''}">${t.e} ${t.n}</button>`).join('')}</div><div class="fcards">${FR[R.t].w.map(w=>`<button data-w="${esc(w[0])}"><div class="e">${picHtml(w[1])}</div><div class="w">${w[0]}</div><div class="sb">${w[2]}</div></button>`).join('')}</div>`);
  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go('frwords',{t:b.dataset.t}));app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>speak(b.dataset.w,'fr',1))}
 function scrMe(){const ks=Object.keys(S.plays);frame('Progress & badges',`<div class="card hero">${lola(70)}<div><div style="font-weight:800;font-size:20px">Gabriela · ${beltTxt()}</div><div class="beltrow">${beltSvg(S.xp,150)}</div><div class="sub" style="margin:6px 0 0">${S.xp} XP · 🔥 ${S.streak}-day streak · ${S.badges.length}/${BADGES.length} badges</div></div></div>
- <h3>👩 For Mum · right & wrong answers</h3>${mumStats()}
+ <h3>👩 For Mum · right & wrong answers</h3>${mumStats()}${mumPlan()}
  <h3>Badges</h3><div class="badges">${BADGES.map(b=>`<div class="badge ${S.badges.includes(b[0])?'':'lock'}"><div class="ic">${b[1]}</div><div class="nm">${b[2]}</div><div class="sb">${b[3]}</div></div>`).join('')}</div>
  <h3>Rounds played</h3><div class="card"><div class="sub" style="margin:0 0 8px">Rounds played and best stars per game:</div>${ks.length?ks.sort().map(k=>{const[a,l]=k.split(':');const A=ACT[a];const L=A&&(A.lv.find(x=>x.id===l)||{name:l==='one'?'Single letter':l});return A?`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${A.ic} ${A.n} – ${L.name}</span><span>${S.plays[k]}× ${starsHtml(S.best[k]||0)}</span></div>`:''}).join(''):'<i>No rounds yet.</i>'}
  <div class="sub" style="margin:10px 0 0">Arabic letters traced: ${S.traced.length}/28 <span class="ar">${S.traced.join(' ')}</span></div>
  <div class="tip">🔊 Sound uses the tablet's voices. If Arabic or French is silent: Android Settings › Text-to-speech output › Google › Install voice data › Arabic and French.</div>
  <button class="btn wht" id="rst" style="margin-top:6px;width:100%">Reset all progress</button></div>`);
+ app.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>modal(`<h2>Restart this month plan?</h2><p>The 4-week plan for this subject starts again from step 1.</p>`,[['Cancel','pur'],['Restart','red',()=>{S.path[b.dataset.reset]=0;S.month={start:today()};save();go('me')}]]));
  $('#rst').onclick=()=>modal('<h2>Reset everything?</h2><p>XP, streak, stars and badges will be deleted.</p>',[['Cancel','pur'],['Reset','red',()=>{localStorage.removeItem(KEY);location.reload()}]])}
 
 /* ================= LESSON ================= */
 let L=null;
 function startLesson(act,lv,custom){const a=ACT[act];const qs=custom||a.gen(lv,a.len);L={act,lv,qs,i:0,done:0,total:qs.length,mist:0,firstWrong:new Set(),retry:new Set(),ok:0,bad:0};R.inLesson=1;if(!custom){S.lastAct={act,lv};save()}R.tab=a.w;renderQ()}
 function renderQ(){const q=L.qs[L.i];R.inLesson=1;const a=ACT[L.act];
- frame(a.ic+' '+a.n,`<div class="pbar"><div class="bar"><i style="width:${L.done/L.total*100}%"></i></div></div><div id="qa"></div>`,{nav:false});
+ frame(a.ic+' '+a.n,`<div class="pbar"><div class="bar"><i style="width:${L.done/L.total*100}%"></i></div><b class="cnt">${Math.min(L.done+1,L.total)} / ${L.total}</b></div><div id="qa"></div>`,{nav:false});
  const qa=$('#qa');let h='';if(q.passage)h+=`<div class="passage">${q.passage}</div>`;
- h+=`<div class="prompt">${q.retryTag?'🔁 Try this one again!<br>':''}${q.prompt}</div>`;
+ h+=`<div class="qhead">${lola(50)}<div class="prompt">${q.retryTag?'<span class="again">🔁 Try this one again!</span><br>':''}${q.prompt}</div></div>`;
  if(q.show||q.say){h+=`<div class="show">${q.say?`<button class="say ${q.say[1]==='ar'?'ar-c':''}" id="sayb">🔊</button>`:''}${q.show||''}</div>`}
  qa.innerHTML=h;
  const foot=document.createElement('div');foot.className='foot';foot.innerHTML='<div class="in"><div class="fbmsg"></div><button class="btn" id="chk" disabled>Check</button></div>';$('main').appendChild(foot);R.foot=foot;
@@ -719,7 +755,8 @@ function renderQ(){const q=L.qs[L.i];R.inLesson=1;const a=ACT[L.act];
 function clearFoot(){document.querySelectorAll('.foot').forEach(f=>f.remove())}
 function feedback(ok,q,extra){track(ok);const f=R.foot;f.className='foot '+(ok?'good':'bad');const praise=pick(['Amazing!','Great job!','Brilliant!','Well done!','Super!','Excellent!']);
  const ans=q.type==='mc'?(q.options.find(o=>(o.v??o.t)===q.answer)||{}).t:q.type==='num'?fmt(q.answer):q.type==='tiles'?q.answer.join(q.words?(q.arrows?' → ':', '):''):'';
- f.querySelector('.fbmsg').innerHTML=ok?`🐾 ${praise} <span style="font-weight:600;font-size:15px">${pick(LOLA_OK)}</span>${q.explain&&q.type!=='trace'?`<small>${q.explain}</small>`:''}${extra||''}`:`${extra?'Almost!':'Not quite.'}${!extra&&ans?`<small>Correct answer: <b class="${q.type==='tiles'&&q.rtl||/[؀-ۿ]/.test(ans)&&q.type==='mc'?'ar':''}" style="font-size:${/[؀-ۿ]/.test(ans)?'26px':'inherit'}">${ans}</b></small>`:''}${q.explain?`<small>${q.explain}</small>`:''}${extra||''}`;
+ f.querySelector('.fbmsg').innerHTML=ok?`🐾 ${praise} <span style="font-weight:600;font-size:15px">${pick(LOLA_OK)}</span>${q.explain&&q.type!=='trace'?`<small>${q.explain}</small>`:''}${extra||''}`:`${extra?'Almost!':'Not quite.'}${!extra&&ans?`<small>✔ Correct answer: <b class="${q.type==='tiles'&&q.rtl||/[؀-ۿ]/.test(ans)&&q.type==='mc'?'ar':''}" style="font-size:${/[؀-ۿ]/.test(ans)?'26px':'inherit'}">${ans}</b></small>`:''}${q.explain&&q.type!=='trace'?`<small class="why">💡 <b>Why?</b> ${q.explain}</small>`:''}${extra||''}`;
+ if(!ok&&q.type!=='trace'&&q.explain&&S.sound){const tx=(ans&&!/[؀-ۿ]/.test(ans)?'The answer is '+ans+'. ':'')+q.explain;setTimeout(()=>{const t=document.createElement('div');t.innerHTML=tx;speak(t.textContent.replace(/[^\x20-\x7E\u00C0-\u017F]/g,' '),'en')},1400)}
  const b=f.querySelector('#chk');b.disabled=false;b.className='btn'+(ok?'':' red');b.textContent=ok?'Continue':(q.type==='trace'?'Try again':'Got it');
  if(ok)sfx.ok();else sfx.bad();setTimeout(()=>{try{f.scrollIntoView({behavior:'smooth',block:'end'})}catch(e){}},60);
  const sayLater=q.say2||(q.sayAns&&[ans,'fr'])||(q.sayAnsFr&&[q.sayAnsFr,'fr'])||(q.fr&&q.say);if(sayLater&&(ok||q.type!=='trace'))setTimeout(()=>speak(sayLater[0],sayLater[1]),400);
@@ -742,42 +779,44 @@ function qTiles(q,qa){const cls=q.rtl?'tl ar':q.words?'tl wd':'tl';const d=docum
  $('#chk').onclick=()=>{if(R.locked)return;R.locked=1;const ok=chosen.map(i=>q.tiles[i]).join('|')===q.answer.join('|');const b=feedback(ok,q);b.onclick=()=>next(ok,q)}}
 
 /* ---- Finger tracing ---- */
-function qTrace(q,qa){const W=Math.min(qa.clientWidth||600,620),H=Math.round(W*(q.word?.55:.8));const d=document.createElement('div');
+function qTrace(q,qa){const W=Math.min(qa.clientWidth||600,620),H=Math.max(240,Math.min(Math.round(W*(q.word?.55:.8)),innerHeight-400));const d=document.createElement('div');
  d.innerHTML=`<div class="trace" id="tb" style="width:${W}px;max-width:100%;height:${H}px"><canvas id="cg"></canvas><canvas id="ci"></canvas></div><div class="hint">${q.lang==='ar'?'<span class="pill">➡️ Start on the right · go left ⬅️</span>':'<span class="pill">Start on the left ➡️</span>'}<button class="pill" id="clr">🧽 Clear</button></div>`;qa.appendChild(d);R.locked=0;
  const tb=$('#tb');const w=tb.clientWidth,h=tb.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);const cg=$('#cg'),ci=$('#ci');[cg,ci].forEach(c=>{c.width=w*dpr;c.height=h*dpr});
  const g=cg.getContext('2d'),k=ci.getContext('2d');g.scale(dpr,dpr);k.scale(dpr,dpr);
  const fam=q.lang==='ar'?'"Noto Naskh Arabic","Geeza Pro","Arial",serif':'"Comic Sans MS","Comic Neue","Segoe Print",system-ui,sans-serif';
  let fs=q.word?h*.62:h*.72;const setF=c=>{c.font=`${q.lang==='ar'?400:600} ${fs}px ${fam}`;c.textAlign='center';c.textBaseline='middle';c.direction=q.lang==='ar'?'rtl':'ltr'};
  setF(g);let tw=g.measureText(q.text).width;if(tw>w*.88){fs*=w*.88/tw;setF(g)}
+ {const m0=g.measureText(q.text);const gh=(m0.actualBoundingBoxAscent||fs*.5)+(m0.actualBoundingBoxDescent||fs*.2);const k2=Math.min(h*.74/gh,w*.86/Math.max(1,m0.width));if(k2>1.05){fs*=Math.min(k2,3);setF(g)}}
+ const gw=Math.max(10,Math.min(h*.06,fs*(q.lang==='ar'?.09:.05)));
  const m=g.measureText(q.text);const asc=m.actualBoundingBoxAscent||fs*.5,des=m.actualBoundingBoxDescent||fs*.2;const cy=h/2+(asc-des)/2;
  // guide lines
  g.strokeStyle='#eee';g.lineWidth=2;g.setLineDash([8,8]);[h*.2,h*.8].forEach(y=>{g.beginPath();g.moveTo(10,y);g.lineTo(w-10,y);g.stroke()});g.setLineDash([]);
- g.fillStyle=q.faint?'#f1edf9':'#e3dcf5';g.fillText(q.text,w/2,cy);if(!q.faint){g.setLineDash([6,6]);g.strokeStyle='#b4a6e0';g.lineWidth=2;g.strokeText(q.text,w/2,cy);g.setLineDash([])}
+ g.lineJoin='round';g.fillStyle=g.strokeStyle=q.faint?'#ede6fb':'#ddd1fb';g.lineWidth=gw;g.strokeText(q.text,w/2,cy);g.fillText(q.text,w/2,cy);if(!q.faint){g.setLineDash([7,7]);g.strokeStyle='#8b78d8';g.lineWidth=2.5;g.strokeText(q.text,w/2,cy);g.setLineDash([])}
  // mask (small)
- const SW=120,SH=Math.round(SW*h/w),sc=SW/w;const mk=document.createElement('canvas');mk.width=SW;mk.height=SH;const mc_=mk.getContext('2d');mc_.scale(sc,sc);setF(mc_);mc_.fillStyle='#000';mc_.fillText(q.text,w/2,cy);const md=mc_.getImageData(0,0,SW,SH).data;
- const lw=Math.max(14,fs*.11);k.lineCap='round';k.lineJoin='round';k.strokeStyle=q.lang==='ar'?'#c026d3':'#4f46e5';k.lineWidth=lw;
+ const SW=120,SH=Math.round(SW*h/w),sc=SW/w;const mk=document.createElement('canvas');mk.width=SW;mk.height=SH;const mc_=mk.getContext('2d');mc_.scale(sc,sc);setF(mc_);mc_.fillStyle=mc_.strokeStyle='#000';mc_.lineJoin='round';mc_.lineWidth=gw;mc_.strokeText(q.text,w/2,cy);mc_.fillText(q.text,w/2,cy);const md=mc_.getImageData(0,0,SW,SH).data;
+ const lw=Math.max(18,Math.min(h*.075,fs*.13));k.lineCap='round';k.lineJoin='round';k.strokeStyle=q.lang==='ar'?'#c026d3':'#4f46e5';k.lineWidth=lw;
  const pts=[];let drawing=false,last=null,inked=0;
  const pos=e=>{const r=ci.getBoundingClientRect();return [(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]};
  ci.onpointerdown=e=>{if(R.locked)return;e.preventDefault();ci.setPointerCapture(e.pointerId);drawing=true;last=pos(e);pts.push([last]);k.beginPath();k.arc(last[0],last[1],lw/2,0,7);k.fillStyle=k.strokeStyle;k.fill()};
  ci.onpointermove=e=>{if(!drawing)return;e.preventDefault();const p=pos(e);k.beginPath();k.moveTo(last[0],last[1]);k.lineTo(p[0],p[1]);k.stroke();last=p;pts[pts.length-1].push(p);inked++;if(inked>6)$('#chk').disabled=false};
- ci.onpointerup=ci.onpointercancel=()=>{drawing=false};
+ ci.onpointerup=ci.onpointercancel=()=>{drawing=false};['touchstart','touchmove'].forEach(ev=>tb.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
  $('#clr').onclick=()=>{if(R.locked)return;k.clearRect(0,0,w,h);pts.length=0;inked=0;$('#chk').disabled=true};
  const score=()=>{const ik=document.createElement('canvas');ik.width=SW;ik.height=SH;const x=ik.getContext('2d');x.scale(sc,sc);x.lineCap='round';x.lineJoin='round';x.lineWidth=lw*1.6;x.strokeStyle='#000';
   pts.forEach(s=>{x.beginPath();x.moveTo(s[0][0],s[0][1]);s.forEach(p=>x.lineTo(p[0],p[1]));if(s.length===1)x.lineTo(s[0][0]+.1,s[0][1]);x.stroke()});const id=x.getImageData(0,0,SW,SH).data;
   // dilated mask for "outside" check
-  const M=new Uint8Array(SW*SH);for(let i=0;i<SW*SH;i++)M[i]=md[i*4+3]>100?1:0;const D=new Uint8Array(SW*SH),r=3;for(let y=0;y<SH;y++)for(let xx=0;xx<SW;xx++)if(M[y*SW+xx])for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const yy=y+dy,x2=xx+dx;if(yy>=0&&yy<SH&&x2>=0&&x2<SW)D[yy*SW+x2]=1}
+  const M=new Uint8Array(SW*SH);for(let i=0;i<SW*SH;i++)M[i]=md[i*4+3]>100?1:0;const D=new Uint8Array(SW*SH),r=5;for(let y=0;y<SH;y++)for(let xx=0;xx<SW;xx++)if(M[y*SW+xx])for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const yy=y+dy,x2=xx+dx;if(yy>=0&&yy<SH&&x2>=0&&x2<SW)D[yy*SW+x2]=1}
   let mT=0,mC=0,iT=0,iO=0;for(let i=0;i<SW*SH;i++){const ink=id[i*4+3]>100;if(M[i]){mT++;if(ink)mC++}if(ink){iT++;if(!D[i])iO++}}return {cov:mT?mC/mT:0,out:iT?iO/iT:1}};
- $('#chk').onclick=()=>{if(R.locked)return;R.locked=1;const s=score();const ok=s.cov>=.68&&s.out<=.35;const st=s.cov>=.85&&s.out<=.2?3:s.cov>=.76?2:1;
+ $('#chk').onclick=()=>{if(R.locked)return;R.locked=1;const s=score();const ok=s.cov>=.55&&s.out<=.5;const st=s.cov>=.8&&s.out<=.3?3:s.cov>=.68?2:1;
   if(ok&&q.letter&&!S.traced.includes(q.letter)){S.traced.push(q.letter);save()}
   if(!ok)L.mist++;
-  const msg=ok?`<small>${'⭐'.repeat(st)} You covered ${Math.round(s.cov*100)}% of the ${q.word?'word':'letter'}!</small>`:`<small>${s.cov<.68?`You covered ${Math.round(s.cov*100)}%. Trace over ALL of the grey ${q.word?'word':'letter'}${q.lang==='ar'?' – don\'t forget the dots!':'.'}`:'Stay inside the grey shape.'}</small>`;
+  const msg=ok?`<small>${'⭐'.repeat(st)} You covered ${Math.round(s.cov*100)}% of the ${q.word?'word':'letter'}!</small>`:`<small>${s.cov<.55?`You covered ${Math.round(s.cov*100)}%. Trace over ALL of the grey ${q.word?'word':'letter'}${q.lang==='ar'?' – don\'t forget the dots!':'.'}`:'Stay inside the grey shape.'}</small>`;
   const b=feedback(ok,q,msg);if(q.say)setTimeout(()=>speak(q.say[0],q.say[1]),300);
   b.onclick=()=>{if(ok)next(true,q);else{clearFoot();renderQ()}}}}
 
 function finish(){R.inLesson=0;clearFoot();const ratio=Math.max(0,(L.total-L.mist)/L.total);const st=L.mist===0?3:ratio>=.7?2:1;const xp=10+L.done*2+(st===3?10:0);
  const key=L.act+':'+L.lv;S.plays[key]=(S.plays[key]||0)+1;S.best[key]=Math.max(S.best[key]||0,st);addXP(xp);award('first');if(L.mist===0){award('perfect');S.perfects=(S.perfects||0)+1;save();checkBadges()}if(L.act==='maths'&&st===3)award('maths3');if(L.act==='science')award('sci');checkBadges();
- const a=ACT[L.act];frame(a.ic+' '+a.n,`<div class="result"><div class="lolabar">${lola(96)}<div class="bubble">${st===3?'Woof woof! A perfect round! 🏆':st===2?pick(LOLA_OK):'Good try! Let\'s practise again! 💪'}</div></div><h2>${st===3?'Perfect round!':st===2?'Great work, Gabriela!':'Good try! Practice makes perfect.'}</h2>
- <div class="bigst">${starsHtml(st)}</div><div class="score"><span class="g">✅ ${L.ok} right</span><span class="r">❌ ${L.bad} wrong</span></div><p class="xp">+${xp} XP</p><p class="sub" style="margin:0">Daily goal: ${Math.min(S.dayxp,GOAL)}/${GOAL} XP · 🔥 ${S.streak}-day streak</p>
+ const pmsg=pathDone(L.act,L.lv,st);const a=ACT[L.act];frame(a.ic+' '+a.n,`<div class="result"><div class="lolabar">${lola(96)}<div class="bubble">${st===3?'Woof woof! A perfect round! 🏆':st===2?pick(LOLA_OK):'Good try! Let\'s practise again! 💪'}</div></div><h2>${st===3?'Perfect round!':st===2?'Great work, Gabriela!':'Good try! Practice makes perfect.'}</h2>
+ <div class="bigst">${starsHtml(st)}</div><div class="score"><span class="g">✅ ${L.ok} right</span><span class="r">❌ ${L.bad} wrong</span></div><p class="xp">+${xp} XP</p><p class="proud">💖 Mummy and Daddy are so proud of you!</p>${pmsg}<p class="sub" style="margin:0">Daily goal: ${Math.min(S.dayxp,GOAL)}/${GOAL} XP · 🔥 ${S.streak}-day streak</p>
  <div class="hint" style="margin-top:22px"><button class="btn pur" id="again" style="flex:1">↻ Play again</button><button class="btn" id="back" style="flex:1">Continue</button></div></div>`);
  sfx.win();if(st>=2)confetti();window.KidReward&&KidReward.done();const {act,lv}=L;const custom=lv==='one';
  $('#again').onclick=()=>custom?go('letters'):startLesson(act,lv);$('#back').onclick=()=>custom?go('letters'):a.lv.length>1?go('levels',{act}):go(a.w)}
@@ -833,8 +872,8 @@ function scrRobot(){const act=R.act||'code-robot',diff=R.lv||'easy',loop=act==='
  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rep=+b.dataset.r;app.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x===b));sfx.tap()});
  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(running)return;const a=b.dataset.a;if(a==='del')prog.pop();else{if(prog.length>=lim()){$('#rmsg').innerHTML=loop?'🔁 Out of blocks! Use a loop to repeat a move instead.':'That is a lot of steps! Run your code.';sfx.bad();return}prog.push({d:a,n:loop?rep:1})}sfx.tap();render(P.s,-1)});
  const win=n=>{sfx.ok();track(true,act);lvl++;S.robot=(S.robot||0)+1;save();const best=loop?prog.length<=P.runs:n===P.min;$('#rmsg').innerHTML=`🎉 It worked! ${best?(loop?'And with the fewest blocks! 🏅':'And that was the shortest code! 🏅'):''}`;
-  if(lvl>=5){const xp=30+(fails===0?10:0);addXP(xp);const k=act+':'+diff;S.plays[k]=(S.plays[k]||0)+1;const st=fails===0?3:fails<=3?2:1;S.best[k]=Math.max(S.best[k]||0,st);save();award('first');checkBadges();confetti();sfx.win();window.KidReward&&KidReward.done();
-   setTimeout(()=>modal(`<div style="font-size:64px">🤖🏆</div><h2>All 5 puzzles solved!</h2>${starsHtml(st)}<p class="xp" style="color:var(--pur);font-weight:900">+${xp} XP</p><p class="sub">Bumps and fixes: ${fails}</p>`,[['Play again','pur',()=>go('robot',{act,lv:diff})],['Done','',()=>go('levels',{act})]]),600);return}
+  if(lvl>=5){const xp=30+(fails===0?10:0);addXP(xp);const k=act+':'+diff;S.plays[k]=(S.plays[k]||0)+1;const st=fails===0?3:fails<=3?2:1;S.best[k]=Math.max(S.best[k]||0,st);save();const pm=pathDone(act,diff,st);award('first');checkBadges();confetti();sfx.win();window.KidReward&&KidReward.done();
+   setTimeout(()=>modal(`<div style="font-size:64px">🤖🏆</div><h2>All 5 puzzles solved!</h2>${starsHtml(st)}<p class="xp" style="color:var(--pur);font-weight:900">+${xp} XP</p><p class="sub">Bumps and fixes: ${fails}</p><p class="proud">💖 Mummy and Daddy are so proud of you!</p>${pm}`,[['Play again','pur',()=>go('robot',{act,lv:diff})],['Done','',()=>go('levels',{act})]]),600);return}
   setTimeout(()=>{P=robotLevel(diff,loop?'loop':'seq');prog=[];upd();$('#rmsg').innerHTML='💡 Next puzzle! Plan your algorithm.'},1300)};
  $('#run').onclick=()=>{if(running||!prog.length)return;running=true;const st=[];prog.forEach((b,bi)=>{for(let k=0;k<b.n;k++)st.push([b.d,bi])});let p=P.s,i=0;const N=P.N;
   const step=()=>{if(i>=st.length){running=false;if(p===P.gl)win(st.length);else{sfx.bad();fails++;track(false,act);$('#rmsg').innerHTML='🐞 The robot didn\'t reach the star. <b>Debug</b> your code: find the mistake and fix it!';setTimeout(()=>render(P.s,-1),900)}return}
@@ -918,11 +957,41 @@ function varQ(lv){const v=pick(VN);let code,ans,why;
  return {type:'num',prompt:`What is in the box <b>${v}</b> at the end?`,show:codeBox(code),answer:ans,explain:why}}
 function genVars(lv,n){const out=[],seen=new Set();let g=0;while(out.length<n&&g++<200){const q=varQ(lv);if(seen.has(q.show))continue;seen.add(q.show);out.push(q)}return out}
 
+/* ================= MONTH PLAN (4-week path per subject) ================= */
+const SUBJ=[['ar','Arabic','ع'],['fr','French','🇫🇷'],['maths','Maths','🧮'],['english','English','📚'],['science','Science','🔬'],['code','Code Lab','💻'],['uae','UAE Social Studies','🇦🇪'],['hum','Humanities','🌍'],['comp','Computing','🖥️']];
+function buildPaths(){const P={};
+ const ar=[];AR_GROUPS.filter(g=>g.id!=='all').forEach(g=>ar.push(['ar-listen',g.id],['ar-trace',g.id],['ar-forms',g.id],['ar-harakat',g.id],['ar-read',g.id]));ar.push(['ar-build','all'],['ar-trace','words'],['ar-listen','all'],['ar-read','all']);P.ar=ar;
+ const fr=[];Object.keys(FR).forEach((t,i)=>{fr.push(['fr-listen',t],['fr-read',t],[i%2?'fr-trace':'fr-spell',t]);if(i%2)fr.push(['fr-talk','all'])});fr.push(['fr-read','mix']);P.fr=fr;
+ P.maths=['pv','round','pv','addsub','round','addsub','missing','reason','mix','missing','reason','pv','round','addsub','missing','reason','mix','reason','mix','mix'].map(l=>['maths',l]);
+ P.english=[].concat(...[0,1,2,3].map(()=>['gram','punc','spell','read','mix'])).map(l=>['english',l]);
+ P.science=[].concat(...[0,1,2,3].map(()=>['food','chain','hab','env','mix'])).map(l=>['science',l]);
+ P.code=[].concat(...['easy','med','hard'].map(d=>[['code-robot',d],['code-algo',d==='easy'?'easy':'hard'],['code-pattern',d],['code-if',d],['code-loops',d],['code-vars',d],['code-debug',d]]));
+ ['uae','hum','comp'].forEach(k=>P[k]=Array(12).fill(0).map(()=>[k,'all']));
+ return P}
+let PATHS=null;const paths=()=>PATHS||(PATHS=buildPaths());
+const subjOf=a=>{const A=ACT[a];return A?(A.w==='rev'?a:A.w):null};
+const pathPos=s=>Math.min((S.path||{})[s]||0,paths()[s].length);
+const weeksOf=s=>{const n=paths()[s].length,per=Math.ceil(n/4);return [0,1,2,3].map(w=>[w*per,Math.min(n,(w+1)*per)])};
+const nodeName=([a,l])=>{const A=ACT[a];const L=A.lv.find(x=>x.id===l)||{};return A.lv.length>1?`${A.n} · ${L.name||l}`:A.n};
+function pathDone(act,lv,st){const s=subjOf(act);if(!s||!paths()[s])return '';S.path=S.path||{};const i=pathPos(s),n=paths()[s][i];if(!n||n[0]!==act||n[1]!==lv)return '';
+ if(st<2)return `<div class="tip">📅 Get <b>2 stars</b> to unlock the next step of your month plan.</div>`;S.path[s]=i+1;save();
+ return `<div class="tip ok">📅 Month plan: step ${i+1} done! ${i+1>=paths()[s].length?'🏆 You finished the whole month!':'Next step unlocked.'}</div>`}
+function startNode(s,i){const n=paths()[s][i];const A=ACT[n[0]];if(A.screen)go(A.screen,{act:n[0],lv:n[1]});else startLesson(n[0],n[1])}
+function planRow(s){const p=paths()[s],i=pathPos(s),w=Math.min(4,Math.floor(i/Math.ceil(p.length/4))+1);const S_=SUBJ.find(x=>x[0]===s);
+ return `<button class="row plan" data-plan="${s}"><span class="ic">📅</span><span class="tx"><span class="nm">Month plan · ${S_[1]}</span><br><span class="sb">${i>=p.length?'All done! 🏆':`Week ${w} of 4 · Next: ${nodeName(p[i])}`}</span><span class="mbar wide"><i style="width:${i/p.length*100}%"></i></span></span><span class="cnt">${i}/${p.length}</span></button>`}
+function scrPath(){const s=R.sub,p=paths()[s],pos=pathPos(s),S_=SUBJ.find(x=>x[0]===s);R.tab=['ar','fr','code'].includes(s)?s:'rev';
+ frame(`📅 ${S_[1]} · month plan`,`<div class="card intro">${lola(60)}<div style="flex:1"><div style="font-weight:900;font-size:18px">${pos>=p.length?'You finished this month! 🏆':`Step ${pos+1} of ${p.length}`}</div><div class="sub" style="margin:2px 0 8px">Do one or two steps a day. Get 2 stars ⭐⭐ to unlock the next step.</div><div class="goal"><i style="width:${pos/p.length*100}%"></i></div></div></div>
+ ${weeksOf(s).map(([a,b],w)=>`<h3>Week ${w+1}</h3><div class="path">${p.slice(a,b).map((n,k)=>{const i=a+k,A=ACT[n[0]],st=i<pos?'done':i===pos?'next':'lock';return `<button class="node ${st}" data-i="${i}" style="--off:${[0,40,60,40,0,-40,-60,-40][k%8]}px"><span class="bub">${st==='done'?'✓':st==='lock'?'🔒':A.ic}</span><span class="lbl">${nodeName(n)}${st==='next'?'<b>START</b>':''}</span></button>`}).join('')}</div>`).join('')}`);
+ app.querySelectorAll('.node').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i>pos){toast('🔒 Finish the step before this one first!');sfx.bad();return}startNode(s,i)});
+ const nx=app.querySelector('.node.next');if(nx)setTimeout(()=>nx.scrollIntoView({block:'center',behavior:'smooth'}),150)}
+function planHome(){const subs=SUBJ.filter(([s])=>paths()[s]);return `<div class="plans">${subs.map(([s,n,ic])=>{const p=paths()[s],i=pathPos(s);return `<button class="plancard" data-plan="${s}"><span class="pic ${s==='ar'?'ar':''}">${ic}</span><b>${n}</b><span class="mbar"><i style="width:${i/p.length*100}%"></i></span><small>${i>=p.length?'Done 🏆':`Step ${i+1}/${p.length}`}</small></button>`}).join('')}</div>`}
+function mumPlan(){return `<div class="card" style="margin-top:12px"><div class="cardh">Month plan (4 weeks) <span>started ${S.month&&S.month.start?S.month.start.split('-').reverse().join('/'):'today'}</span></div>${SUBJ.map(([s,n])=>{const p=paths()[s],i=pathPos(s);return `<div class="lrow"><span>${n}</span><span style="display:flex;gap:10px;align-items:center"><span class="mbar" style="width:80px;margin:0"><i style="width:${i/p.length*100}%"></i></span><b>${i}/${p.length}</b><button class="pill" data-reset="${s}" style="padding:4px 10px;font-size:13px">↺ Restart</button></span></div>`}).join('')}<div class="sub" style="margin:8px 0 0">After a month, tap ↺ Restart for a subject to start a new 4-week plan.</div></div>`}
+
 /* ================= START ================= */
 go('home');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
-<script>window.KR_CFG={name:'Gabriela',key:'gabi-reward',color:'#7c4dff',minutes:30,bottom:'86px',doneDelay:1100,soundOn:()=>{try{const d=JSON.parse(localStorage.getItem('gabi-quest-v1')||'{}');return d.sound!==false}catch(e){return true}}};</script>
+<script>window.KR_CFG={inline:true,name:'Gabriela',key:'gabi-reward',color:'#7c4dff',minutes:30,bottom:'86px',doneDelay:1100,soundOn:()=>{try{const d=JSON.parse(localStorage.getItem('gabi-quest-v1')||'{}');return d.sound!==false}catch(e){return true}}};</script>
 <!--KID-REWARD-->
 <style>
 .kr-pill{position:fixed;left:12px;bottom:var(--kr-bottom,12px);z-index:70;background:#fff;color:#2b1d33;border-radius:99px;padding:6px 14px 6px 10px;font:800 16px/1.2 system-ui,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.15);display:flex;align-items:center;gap:8px;border:0;cursor:pointer}
@@ -985,8 +1054,8 @@ let lastAct=0;['pointerdown','keydown','touchstart'].forEach(e=>addEventListener
 let n=0;setInterval(()=>{roll();if(document.visibilityState==='visible'&&Date.now()-lastAct<90000&&!choosing){T.sec++;if(++n%10===0)save();if(T.sec%60===0||T.sec===GOAL)paint();if(T.sec>=GOAL&&!T.prize){save();showChoice()}}},1000);
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')save()});
 /* activity finished */
-window.KidReward={done(){const b=document.createElement('div');b.className='kr-ban';b.innerHTML=`<span class="kr-h">💖</span><div><b>${PROUD_EN}</b><small>${PROUD_PT}</small></div>`;document.body.appendChild(b);const rm=()=>b.remove();b.onclick=rm;setTimeout(rm,7000);talk(PROUD_EN,C.doneDelay||900)},state:()=>T};
-const init=()=>{document.body.appendChild(pill);paint();if(T.sec>=GOAL&&!T.prize)showChoice()};
+window.KidReward={done(){if(C.inline){talk(PROUD_EN,C.doneDelay||900);return}const b=document.createElement('div');b.className='kr-ban';b.innerHTML=`<span class="kr-h">💖</span><div><b>${PROUD_EN}</b><small>${PROUD_PT}</small></div>`;document.body.appendChild(b);const rm=()=>b.remove();b.onclick=rm;setTimeout(rm,7000);talk(PROUD_EN,C.doneDelay||900)},state:()=>T};
+const init=()=>{const tc=document.querySelector('.top .chip');tc?tc.parentNode.insertBefore(pill,tc):document.body.appendChild(pill);paint();if(T.sec>=GOAL&&!T.prize)showChoice()};
 document.readyState==='loading'?addEventListener('DOMContentLoaded',init):init();
 })();
 </script>
