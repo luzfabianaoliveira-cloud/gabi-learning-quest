@@ -257,6 +257,12 @@ h3{font-size:12.5px;text-transform:uppercase;letter-spacing:1.4px;font-weight:90
 .fbmsg .why{display:block;margin-top:6px;background:rgba(255,255,255,.7);border-radius:12px;padding:8px 12px;font-weight:600;line-height:1.4}
 .foot{border-radius:22px}
 .trace{box-shadow:var(--e1);border:1px solid var(--line)}
+
+.insg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.insg h4,.card h4{margin:0 0 6px;font-size:14px;font-weight:900}
+.ins{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);margin-bottom:6px;font-size:14px;width:100%;text-align:left}
+.ins b{white-space:nowrap;color:var(--pur)}.ins.go{cursor:pointer;background:#f1eaff}
+.lrow.miss{font-size:14px;gap:10px}.lrow.miss b{color:var(--okd);text-align:right}
 </style></head>
 <body><div id="app"></div>
 <script>
@@ -731,12 +737,13 @@ function scrFrAlpha(){R.tab='fr';frame("L'alphabet",`<p class="sub" style="margi
 function scrFrWords(){R.tab='fr';frame('Word cards',`<div class="chips">${Object.entries(FR).map(([k,t])=>`<button data-t="${k}" class="${R.t===k?'on':''}">${t.e} ${t.n}</button>`).join('')}</div><div class="fcards">${FR[R.t].w.map(w=>`<button data-w="${esc(w[0])}"><div class="e">${picHtml(w[1])}</div><div class="w">${w[0]}</div><div class="sb">${w[2]}</div></button>`).join('')}</div>`);
  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go('frwords',{t:b.dataset.t}));app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>speak(b.dataset.w,'fr',1))}
 function scrMe(){const ks=Object.keys(S.plays);frame('Progress & badges',`<div class="card hero">${lola(70)}<div><div style="font-weight:800;font-size:20px">Gabriela · ${beltTxt()}</div><div class="beltrow">${beltSvg(S.xp,150)}</div><div class="sub" style="margin:6px 0 0">${S.xp} XP · 🔥 ${S.streak}-day streak · ${S.badges.length}/${BADGES.length} badges</div></div></div>
- <h3>👩 For Mum · right & wrong answers</h3>${mumStats()}${mumPlan()}
+ <h3>👩 For Mum · right & wrong answers</h3>${mumStats()}${insights()}${mumPlan()}
  <h3>Badges</h3><div class="badges">${BADGES.map(b=>`<div class="badge ${S.badges.includes(b[0])?'':'lock'}"><div class="ic">${b[1]}</div><div class="nm">${b[2]}</div><div class="sb">${b[3]}</div></div>`).join('')}</div>
  <h3>Rounds played</h3><div class="card"><div class="sub" style="margin:0 0 8px">Rounds played and best stars per game:</div>${ks.length?ks.sort().map(k=>{const[a,l]=k.split(':');const A=ACT[a];const L=A&&(A.lv.find(x=>x.id===l)||{name:l==='one'?'Single letter':l});return A?`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${A.ic} ${A.n} – ${L.name}</span><span>${S.plays[k]}× ${starsHtml(S.best[k]||0)}</span></div>`:''}).join(''):'<i>No rounds yet.</i>'}
  <div class="sub" style="margin:10px 0 0">Arabic letters traced: ${S.traced.length}/28 <span class="ar">${S.traced.join(' ')}</span></div>
  <div class="tip">🔊 Sound uses the tablet's voices. If Arabic or French is silent: Android Settings › Text-to-speech output › Google › Install voice data › Arabic and French.</div>
  <button class="btn wht" id="rst" style="margin-top:6px;width:100%">Reset all progress</button></div>`);
+ app.querySelectorAll('[data-prac]').forEach(b=>b.onclick=()=>{const[a,l]=b.dataset.prac.split(':');ACT[a].screen?go(ACT[a].screen,{act:a,lv:l}):startLesson(a,l)});
  app.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>modal(`<h2>Restart this month plan?</h2><p>The 4-week plan for this subject starts again from step 1.</p>`,[['Cancel','pur'],['Restart','red',()=>{S.path[b.dataset.reset]=0;S.month={start:today()};save();go('me')}]]));
  $('#rst').onclick=()=>modal('<h2>Reset everything?</h2><p>XP, streak, stars and badges will be deleted.</p>',[['Cancel','pur'],['Reset','red',()=>{localStorage.removeItem(KEY);location.reload()}]])}
 
@@ -753,7 +760,7 @@ function renderQ(){const q=L.qs[L.i];R.inLesson=1;const a=ACT[L.act];
  if(q.say){$('#sayb').onclick=()=>speak(q.say[0],q.say[1],1);setTimeout(()=>speak(q.say[0],q.say[1]),350)}
  ({mc:qMC,num:qNum,tiles:qTiles,trace:qTrace})[q.type](q,qa)}
 function clearFoot(){document.querySelectorAll('.foot').forEach(f=>f.remove())}
-function feedback(ok,q,extra){track(ok);const f=R.foot;f.className='foot '+(ok?'good':'bad');const praise=pick(['Amazing!','Great job!','Brilliant!','Well done!','Super!','Excellent!']);
+function feedback(ok,q,extra){track(ok);if(!ok&&L&&L.lv!=='one')logMiss(L.act+':'+L.lv,q);const f=R.foot;f.className='foot '+(ok?'good':'bad');const praise=pick(['Amazing!','Great job!','Brilliant!','Well done!','Super!','Excellent!']);
  const ans=q.type==='mc'?(q.options.find(o=>(o.v??o.t)===q.answer)||{}).t:q.type==='num'?fmt(q.answer):q.type==='tiles'?q.answer.join(q.words?(q.arrows?' → ':', '):''):'';
  f.querySelector('.fbmsg').innerHTML=ok?`🐾 ${praise} <span style="font-weight:600;font-size:15px">${pick(LOLA_OK)}</span>${q.explain&&q.type!=='trace'?`<small>${q.explain}</small>`:''}${extra||''}`:`${extra?'Almost!':'Not quite.'}${!extra&&ans?`<small>✔ Correct answer: <b class="${q.type==='tiles'&&q.rtl||/[؀-ۿ]/.test(ans)&&q.type==='mc'?'ar':''}" style="font-size:${/[؀-ۿ]/.test(ans)?'26px':'inherit'}">${ans}</b></small>`:''}${q.explain&&q.type!=='trace'?`<small class="why">💡 <b>Why?</b> ${q.explain}</small>`:''}${extra||''}`;
  if(!ok&&q.type!=='trace'&&q.explain&&S.sound){const tx=(ans&&!/[؀-ۿ]/.test(ans)?'The answer is '+ans+'. ':'')+q.explain;setTimeout(()=>{const t=document.createElement('div');t.innerHTML=tx;speak(t.textContent.replace(/[^\x20-\x7E\u00C0-\u017F]/g,' '),'en')},1400)}
@@ -815,7 +822,7 @@ function qTrace(q,qa){const W=Math.min(qa.clientWidth||600,620),H=Math.max(240,M
 
 function finish(){R.inLesson=0;clearFoot();const ratio=Math.max(0,(L.total-L.mist)/L.total);const st=L.mist===0?3:ratio>=.7?2:1;const xp=10+L.done*2+(st===3?10:0);
  const key=L.act+':'+L.lv;S.plays[key]=(S.plays[key]||0)+1;S.best[key]=Math.max(S.best[key]||0,st);addXP(xp);award('first');if(L.mist===0){award('perfect');S.perfects=(S.perfects||0)+1;save();checkBadges()}if(L.act==='maths'&&st===3)award('maths3');if(L.act==='science')award('sci');checkBadges();
- const pmsg=pathDone(L.act,L.lv,st);const a=ACT[L.act];frame(a.ic+' '+a.n,`<div class="result"><div class="lolabar">${lola(96)}<div class="bubble">${st===3?'Woof woof! A perfect round! 🏆':st===2?pick(LOLA_OK):'Good try! Let\'s practise again! 💪'}</div></div><h2>${st===3?'Perfect round!':st===2?'Great work, Gabriela!':'Good try! Practice makes perfect.'}</h2>
+ const pmsg=pathDone(L.act,L.lv,st);if(L.lv!=='one')logRound(L.act+':'+L.lv,L.ok,L.bad);const a=ACT[L.act];frame(a.ic+' '+a.n,`<div class="result"><div class="lolabar">${lola(96)}<div class="bubble">${st===3?'Woof woof! A perfect round! 🏆':st===2?pick(LOLA_OK):'Good try! Let\'s practise again! 💪'}</div></div><h2>${st===3?'Perfect round!':st===2?'Great work, Gabriela!':'Good try! Practice makes perfect.'}</h2>
  <div class="bigst">${starsHtml(st)}</div><div class="score"><span class="g">✅ ${L.ok} right</span><span class="r">❌ ${L.bad} wrong</span></div><p class="xp">+${xp} XP</p><p class="proud">💖 Mummy and Daddy are so proud of you!</p>${pmsg}<p class="sub" style="margin:0">Daily goal: ${Math.min(S.dayxp,GOAL)}/${GOAL} XP · 🔥 ${S.streak}-day streak</p>
  <div class="hint" style="margin-top:22px"><button class="btn pur" id="again" style="flex:1">↻ Play again</button><button class="btn" id="back" style="flex:1">Continue</button></div></div>`);
  sfx.win();if(st>=2)confetti();window.KidReward&&KidReward.done();const {act,lv}=L;const custom=lv==='one';
@@ -872,7 +879,7 @@ function scrRobot(){const act=R.act||'code-robot',diff=R.lv||'easy',loop=act==='
  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rep=+b.dataset.r;app.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x===b));sfx.tap()});
  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(running)return;const a=b.dataset.a;if(a==='del')prog.pop();else{if(prog.length>=lim()){$('#rmsg').innerHTML=loop?'🔁 Out of blocks! Use a loop to repeat a move instead.':'That is a lot of steps! Run your code.';sfx.bad();return}prog.push({d:a,n:loop?rep:1})}sfx.tap();render(P.s,-1)});
  const win=n=>{sfx.ok();track(true,act);lvl++;S.robot=(S.robot||0)+1;save();const best=loop?prog.length<=P.runs:n===P.min;$('#rmsg').innerHTML=`🎉 It worked! ${best?(loop?'And with the fewest blocks! 🏅':'And that was the shortest code! 🏅'):''}`;
-  if(lvl>=5){const xp=30+(fails===0?10:0);addXP(xp);const k=act+':'+diff;S.plays[k]=(S.plays[k]||0)+1;const st=fails===0?3:fails<=3?2:1;S.best[k]=Math.max(S.best[k]||0,st);save();const pm=pathDone(act,diff,st);award('first');checkBadges();confetti();sfx.win();window.KidReward&&KidReward.done();
+  if(lvl>=5){const xp=30+(fails===0?10:0);addXP(xp);const k=act+':'+diff;S.plays[k]=(S.plays[k]||0)+1;const st=fails===0?3:fails<=3?2:1;S.best[k]=Math.max(S.best[k]||0,st);save();const pm=pathDone(act,diff,st);logRound(k,5,fails);award('first');checkBadges();confetti();sfx.win();window.KidReward&&KidReward.done();
    setTimeout(()=>modal(`<div style="font-size:64px">🤖🏆</div><h2>All 5 puzzles solved!</h2>${starsHtml(st)}<p class="xp" style="color:var(--pur);font-weight:900">+${xp} XP</p><p class="sub">Bumps and fixes: ${fails}</p><p class="proud">💖 Mummy and Daddy are so proud of you!</p>${pm}`,[['Play again','pur',()=>go('robot',{act,lv:diff})],['Done','',()=>go('levels',{act})]]),600);return}
   setTimeout(()=>{P=robotLevel(diff,loop?'loop':'seq');prog=[];upd();$('#rmsg').innerHTML='💡 Next puzzle! Plan your algorithm.'},1300)};
  $('#run').onclick=()=>{if(running||!prog.length)return;running=true;const st=[];prog.forEach((b,bi)=>{for(let k=0;k<b.n;k++)st.push([b.d,bi])});let p=P.s,i=0;const N=P.N;
@@ -956,6 +963,27 @@ function varQ(lv){const v=pick(VN);let code,ans,why;
   else{const s=rnd(0,4),r=rnd(3,5),k=rnd(2,4),lim2=rnd(8,14),m=rnd(2,5);let x=s+r*k;ans=x>lim2?x-m:x;code=[`📦 ${v} = ${s}`,`<b>repeat ${r} times:</b>`,`   ${v} = ${v} + ${k}`,`<b>IF</b> ${v} > ${lim2}:`,`   ${v} = ${v} − ${m}`];why=`After the loop: ${s} + ${r}×${k} = ${x}. Is ${x} > ${lim2}? ${x>lim2?`Yes, so ${x} − ${m} = ${ans}.`:`No, so it stays ${x}.`}`}}
  return {type:'num',prompt:`What is in the box <b>${v}</b> at the end?`,show:codeBox(code),answer:ans,explain:why}}
 function genVars(lv,n){const out=[],seen=new Set();let g=0;while(out.length<n&&g++<200){const q=varQ(lv);if(seen.has(q.show))continue;seen.add(q.show);out.push(q)}return out}
+
+
+/* ================= INSIGHTS (struggles, improvements, next practice) ================= */
+const strip=h=>{const d=document.createElement('div');d.innerHTML=String(h||'');return d.textContent.trim()};
+function logRound(k,ok,bad){S.rounds=S.rounds||{};const r=S.rounds[k]||(S.rounds[k]=[]);const n=ok+bad;if(!n)return;r.push([today(),Math.round(ok/n*100)]);if(r.length>12)r.shift();save()}
+function logMiss(k,q){S.missed=S.missed||[];const ans=q.type==='mc'?((q.options.find(o=>(o.v??o.t)===q.answer)||{}).t):q.type==='num'?fmt(q.answer):q.type==='tiles'?q.answer.join(q.arrows?' → ':', '):'';
+ S.missed.push({d:today(),k,q:strip(q.prompt).slice(0,90),a:strip(ans).slice(0,60)});if(S.missed.length>40)S.missed.shift();save()}
+const topicName=k=>{const[a,l]=k.split(':');const A=ACT[a];if(!A)return k;const L=A.lv.find(x=>x.id===l);return A.ic+' '+A.n+(A.lv.length>1&&L?' · '+L.name:'')};
+function insights(){const R_=S.rounds||{};const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ const rows=Object.entries(R_).filter(([k])=>ACT[k.split(':')[0]]).map(([k,r])=>{const p=r.map(x=>x[1]);const last=p.slice(-3);return {k,n:p.length,now:Math.round(avg(last)),first:Math.round(avg(p.slice(0,2))),lastTwo:Math.round(avg(p.slice(-2)))}});
+ const hard=rows.filter(r=>r.now<70).sort((a,b)=>a.now-b.now).slice(0,5);
+ const up=rows.filter(r=>r.n>=3&&r.lastTwo-r.first>=15).sort((a,b)=>(b.lastTwo-b.first)-(a.lastTwo-a.first)).slice(0,5);
+ const strong=rows.filter(r=>r.n>=2&&r.now>=90).slice(0,4);
+ const next=hard.length?hard.slice(0,3):rows.filter(r=>r.now<90).sort((a,b)=>a.now-b.now).slice(0,3);
+ const li=(r,t)=>`<div class="ins"><span>${topicName(r.k)}</span><b>${t}</b></div>`;
+ const miss=(S.missed||[]).slice(-6).reverse();
+ return `<div class="card" style="margin-top:12px"><div class="cardh">🔍 Insights <span>from finished rounds</span></div>${rows.length?`<div class="insg">
+ <div><h4>😓 Finding it hard</h4>${hard.length?hard.map(r=>li(r,r.now+'%')).join(''):'<i class="sub">Nothing below 70% – great!</i>'}</div>
+ <div><h4>📈 Getting better</h4>${up.length?up.map(r=>li(r,r.first+'% → '+r.lastTwo+'%')).join(''):'<i class="sub">Needs 3+ rounds of the same game to show progress.</i>'}${strong.length?`<h4 style="margin-top:10px">💪 Strong</h4>${strong.map(r=>li(r,r.now+'%')).join('')}`:''}</div>
+ <div><h4>🎯 Practise next</h4>${next.length?next.map(r=>`<button class="ins go" data-prac="${r.k}"><span>${topicName(r.k)}</span><b>▶</b></button>`).join(''):'<i class="sub">Keep following the month plan.</i>'}</div></div>`:'<i class="sub">Insights appear after the first finished rounds.</i>'}
+ ${miss.length?`<h4 style="margin-top:12px">❌ Recent mistakes</h4>${miss.map(m=>`<div class="lrow miss"><span>${m.q}</span><b>✔ ${m.a||'–'}</b></div>`).join('')}`:''}</div>`}
 
 /* ================= MONTH PLAN (4-week path per subject) ================= */
 const SUBJ=[['ar','Arabic','ع'],['fr','French','🇫🇷'],['maths','Maths','🧮'],['english','English','📚'],['science','Science','🔬'],['code','Code Lab','💻'],['uae','UAE Social Studies','🇦🇪'],['hum','Humanities','🌍'],['comp','Computing','🖥️']];
