@@ -276,6 +276,7 @@ h3{font-size:12.5px;text-transform:uppercase;letter-spacing:1.4px;font-weight:90
 .kb button{flex:1;background:#fff;border:2px solid #2e1065;border-radius:0 0 10px 10px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-weight:900;font-size:16px;color:#4c1d95;box-shadow:0 4px 0 #c4b5fd}
 .kb button:active{background:#ede4ff;transform:translateY(2px)}
 .btn.red{background:#e11d48;color:#fff}
+.fbsay{display:inline-block;margin:6px 6px 0 0;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:14px;color:var(--pur)}
 </style></head>
 <body><div id="app"></div>
 <script>
@@ -953,16 +954,16 @@ function renderQ(){const q=L.qs[L.i];R.inLesson=1;const a=ACT[L.act];
  if(q.show||q.say){h+=`<div class="show">${q.say?`<button class="say ${q.say[1]==='ar'?'ar-c':''}" id="sayb">🔊</button>`:''}${q.show||''}</div>`}
  qa.innerHTML=h;
  const foot=document.createElement('div');foot.className='foot';foot.innerHTML='<div class="in"><div class="fbmsg"></div><button class="btn" id="chk" disabled>Check</button></div>';$('main').appendChild(foot);R.foot=foot;
- if(q.say){$('#sayb').onclick=()=>speak(q.say[0],q.say[1],1);setTimeout(()=>speak(q.say[0],q.say[1]),350)}
+ if(q.say){$('#sayb').onclick=()=>speak(q.say[0],q.say[1],1);if(!q._said){q._said=1;setTimeout(()=>speak(q.say[0],q.say[1]),350)}}
  ({mc:qMC,num:qNum,tiles:qTiles,trace:qTrace})[q.type](q,qa)}
 function clearFoot(){document.querySelectorAll('.foot').forEach(f=>f.remove())}
 function feedback(ok,q,extra){track(ok);if(!ok&&L&&L.lv!=='one')logMiss(L.act+':'+L.lv,q);const f=R.foot;f.className='foot '+(ok?'good':'bad');const praise=pick(['Amazing!','Great job!','Brilliant!','Well done!','Super!','Excellent!']);
  const ans=q.type==='mc'?(q.options.find(o=>(o.v??o.t)===q.answer)||{}).t:q.type==='num'?fmt(q.answer):q.type==='tiles'?q.answer.join(q.words?(q.arrows?' → ':', '):''):'';
  f.querySelector('.fbmsg').innerHTML=ok?`🐾 ${praise} <span style="font-weight:600;font-size:15px">${pick(LOLA_OK)}</span>${q.explain&&q.type!=='trace'?`<small>${q.explain}</small>`:''}${extra||''}`:`${extra?'Almost!':'Not quite.'}${!extra&&ans?`<small>✔ Correct answer: <b class="${q.type==='tiles'&&q.rtl||/[؀-ۿ]/.test(ans)&&q.type==='mc'?'ar':''}" style="font-size:${/[؀-ۿ]/.test(ans)?'26px':'inherit'}">${ans}</b></small>`:''}${q.explain&&q.type!=='trace'?`<small class="why">💡 <b>Why?</b> ${q.explain}</small>`:''}${extra||''}`;
- if(!ok&&q.type!=='trace'&&q.explain&&S.sound){const tx=(ans&&!/[؀-ۿ]/.test(ans)?'The answer is '+ans+'. ':'')+q.explain;setTimeout(()=>{const t=document.createElement('div');t.innerHTML=tx;speak(t.textContent.replace(/[^\x20-\x7E\u00C0-\u017F]/g,' '),'en')},1400)}
+ if(!ok&&q.type!=='trace'&&q.explain){const tx=(ans&&!/[؀-ۿ]/.test(ans)?'The answer is '+ans+'. ':'')+q.explain;const wb=document.createElement('button');wb.className='fbsay';wb.textContent='🔊 Why?';wb.onclick=e=>{e.stopPropagation();const t=document.createElement('div');t.innerHTML=tx;speak(t.textContent.replace(/[^\x20-\x7E\u00C0-\u017F]/g,' '),'en',1)};f.querySelector('.fbmsg').appendChild(wb)}
  const b=f.querySelector('#chk');b.disabled=false;b.className='btn'+(ok?'':' red');b.textContent=ok?'Continue':(q.type==='trace'?'Try again':'Got it');
  if(ok)sfx.ok();else sfx.bad();setTimeout(()=>{try{f.scrollIntoView({behavior:'smooth',block:'end'})}catch(e){}},60);
- const sayLater=q.say2||(q.sayAns&&[ans,'fr'])||(q.sayAnsFr&&[q.sayAnsFr,'fr'])||(q.fr&&q.say);if(sayLater&&(ok||q.type!=='trace'))setTimeout(()=>speak(sayLater[0],sayLater[1]),400);
+ const sayLater=q.say2||(q.sayAns&&[ans,'fr'])||(q.sayAnsFr&&[q.sayAnsFr,'fr'])||(q.fr&&q.say);if(sayLater&&(ok||q.type!=='trace')){const hb=document.createElement('button');hb.className='fbsay';hb.textContent='🔊 Hear it';hb.onclick=e=>{e.stopPropagation();speak(sayLater[0],sayLater[1],1)};f.querySelector('.fbmsg').appendChild(hb)}
  return b}
 function next(ok,q){if(!ok&&q.type!=='trace'){L.mist++;if(!L.retry.has(L.i)&&!q.retryTag){const c=Object.assign({},q,{retryTag:1});if(c.options)c.options=shuf(c.options);if(c.tiles)c.tiles=shuf(c.tiles);L.qs.push(c);L.total++}}else{L.done++}
  if(ok&&q.fr){S.frOk++}
@@ -1013,7 +1014,7 @@ function qTrace(q,qa){const W=Math.min(qa.clientWidth||600,620),H=Math.max(240,M
   if(ok&&q.letter&&!S.traced.includes(q.letter)){S.traced.push(q.letter);save()}
   if(!ok)L.mist++;
   const msg=ok?`<small>${'⭐'.repeat(st)} You covered ${Math.round(s.cov*100)}% of the ${q.word?'word':'letter'}!</small>`:`<small>${s.cov<.55?`You covered ${Math.round(s.cov*100)}%. Trace over ALL of the grey ${q.word?'word':'letter'}${q.lang==='ar'?' – don\'t forget the dots!':'.'}`:'Stay inside the grey shape.'}</small>`;
-  const b=feedback(ok,q,msg);if(q.say)setTimeout(()=>speak(q.say[0],q.say[1]),300);
+  const b=feedback(ok,q,msg);
   b.onclick=()=>{if(ok)next(true,q);else{clearFoot();renderQ()}}}}
 
 function finish(){R.inLesson=0;clearFoot();const ratio=Math.max(0,(L.total-L.mist)/L.total);const st=L.mist===0?3:ratio>=.7?2:1;const xp=10+L.done*2+(st===3?10:0);
@@ -1282,7 +1283,7 @@ let lastAct=0;['pointerdown','keydown','touchstart'].forEach(e=>addEventListener
 let n=0;setInterval(()=>{roll();if(document.visibilityState==='visible'&&Date.now()-lastAct<90000&&!choosing){T.sec++;if(++n%10===0)save();if(T.sec%60===0||T.sec===GOAL)paint();if(T.sec>=GOAL&&!T.prize){save();showChoice()}}},1000);
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')save()});
 /* activity finished */
-window.KidReward={done(){if(C.inline){talk(PROUD_EN,C.doneDelay||900);return}const b=document.createElement('div');b.className='kr-ban';b.innerHTML=`<span class="kr-h">💖</span><div><b>${PROUD_EN}</b><small>${PROUD_PT}</small></div>`;document.body.appendChild(b);const rm=()=>b.remove();b.onclick=rm;setTimeout(rm,7000);talk(PROUD_EN,C.doneDelay||900)},state:()=>T};
+window.KidReward={done(){if(C.inline){const dk='kr-said-'+new Date().toDateString();if(!localStorage.getItem(dk)){localStorage.setItem(dk,1);talk(PROUD_EN,C.doneDelay||900)}return}const b=document.createElement('div');b.className='kr-ban';b.innerHTML=`<span class="kr-h">💖</span><div><b>${PROUD_EN}</b><small>${PROUD_PT}</small></div>`;document.body.appendChild(b);const rm=()=>b.remove();b.onclick=rm;setTimeout(rm,7000);talk(PROUD_EN,C.doneDelay||900)},state:()=>T};
 const init=()=>{const tc=document.querySelector('.top .chip');tc?tc.parentNode.insertBefore(pill,tc):document.body.appendChild(pill);paint();if(T.sec>=GOAL&&!T.prize)showChoice()};
 document.readyState==='loading'?addEventListener('DOMContentLoaded',init):init();
 })();
