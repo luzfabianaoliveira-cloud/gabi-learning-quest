@@ -267,6 +267,15 @@ h3{font-size:12.5px;text-transform:uppercase;letter-spacing:1.4px;font-weight:90
 .trw{display:block;width:100%;text-align:center;font-size:18px;color:var(--mute);font-weight:700;margin-top:2px}.trw b{color:var(--ar)}
 .opt .olat{display:block;font-family:var(--font);direction:ltr;font-size:14px;font-weight:800;color:var(--mute);margin-top:2px}
 .opt.ar{flex-direction:column}
+.w-hob{background:linear-gradient(135deg,#f472b6 0,#a855f7 50%,#4c1d95 100%);grid-column:1/-1;min-height:120px}
+.staff{width:100%;height:auto;display:block;margin:0 auto;background:#fff;border-radius:14px}
+.pcard{padding:12px}
+.pst{margin-top:10px;font-size:17px;line-height:1.4;background:#f6f1ff;border-radius:12px;padding:10px 12px}
+.meter{margin:10px 0;text-align:center;font-size:20px;font-weight:800;color:var(--pur)}
+.kb{display:flex;gap:3px;height:150px;margin-top:6px}
+.kb button{flex:1;background:#fff;border:2px solid #2e1065;border-radius:0 0 10px 10px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-weight:900;font-size:16px;color:#4c1d95;box-shadow:0 4px 0 #c4b5fd}
+.kb button:active{background:#ede4ff;transform:translateY(2px)}
+.btn.red{background:#e11d48;color:#fff}
 </style></head>
 <body><div id="app"></div>
 <script>
@@ -627,6 +636,179 @@ const COMP=[
 /* ---- Activity registry ---- */
 const LANGLV=AR_GROUPS.map(g=>({id:g.id,name:g.name,sub:g.sub,ar:1}));
 const CLV=[{id:'easy',name:'Level 1 · Easy',ic:'🟢'},{id:'med',name:'Level 2 · Medium',ic:'🟡'},{id:'hard',name:'Level 3 · Hard',ic:'🔴'}];
+/* ================= MUSIC & SPORTS (piano with microphone, jiu-jitsu, gymnastics) ================= */
+const NL='CDEFGAB',PCN=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const dIdx=n=>{const m=n.match(/^([A-G])(\d)$/);return +m[2]*7+NL.indexOf(m[1])};
+const n2midi=n=>{const m=n.match(/^([A-G])(\d)$/);return 12*(+m[2]+1)+[0,2,4,5,7,9,11][NL.indexOf(m[1])]};
+const m2f=m=>440*Math.pow(2,(m-69)/12);
+const upN=(n,k)=>{const d=dIdx(n)+k;return NL[d%7]+Math.floor(d/7)};
+function staffSvg(notes,{clef='treble',hl=-1,cls={},label=1}={}){const g=12,top=26,X0=74,DX=50,W=X0+notes.length*DX+10,H=132,bot=top+4*g,base=clef==='treble'?30:18;
+ let s=`<svg viewBox="0 0 ${W} ${H}" class="staff" style="max-width:${Math.max(220,W*1.7)}px" role="img" aria-label="music staff">`;
+ for(let i=0;i<5;i++)s+=`<line x1="4" x2="${W-4}" y1="${top+i*g}" y2="${top+i*g}" stroke="#2e1065" stroke-width="1.3"/>`;
+ s+=clef==='treble'?`<text x="8" y="${bot+10}" font-size="66" fill="#2e1065" font-family="'Noto Music','Segoe UI Symbol','Bravura',serif">𝄞</text>`:`<text x="10" y="${top+33}" font-size="44" fill="#2e1065" font-family="'Noto Music','Segoe UI Symbol','Bravura',serif">𝄢</text>`;
+ notes.forEach(([n,dur],i)=>{const d=dIdx(n),y=bot-(d-base)*g/2,x=X0+i*DX;const col=cls[i]==='ok'?'#16a34a':cls[i]==='bad'?'#e11d48':i===hl?'#7c3aed':'#2e1065';
+  for(let L=base-2;L>=d;L-=2){const ly=bot-(L-base)*g/2;s+=`<line x1="${x-14}" x2="${x+14}" y1="${ly}" y2="${ly}" stroke="#2e1065" stroke-width="1.3"/>`}
+  for(let L=base+10;L<=d;L+=2){const ly=bot-(L-base)*g/2;s+=`<line x1="${x-14}" x2="${x+14}" y1="${ly}" y2="${ly}" stroke="#2e1065" stroke-width="1.3"/>`}
+  if(i===hl)s+=`<rect x="${x-19}" y="4" width="38" height="${H-8}" rx="10" fill="#ede4ff"/>`;
+  s+=`<ellipse cx="${x}" cy="${y}" rx="8.5" ry="6.2" transform="rotate(-20 ${x} ${y})" fill="${dur>=2?'#fff':col}" stroke="${col}" stroke-width="2.4"/>`;
+  if(dur<4){s+=d<base+4?`<line x1="${x+7.6}" x2="${x+7.6}" y1="${y-2}" y2="${y-36}" stroke="${col}" stroke-width="2"/>`:`<line x1="${x-7.6}" x2="${x-7.6}" y1="${y+2}" y2="${y+36}" stroke="${col}" stroke-width="2"/>`}
+  if(label===2||cls[i])s+=`<text x="${x}" y="${H-3}" text-anchor="middle" font-size="13" font-weight="800" fill="${col}">${n[0]}</text>`});
+ return s+'</svg>'}
+// hl rect must be under notes: draw order handled by drawing rect before head (fine for its own column)
+
+/* --- Songs: original melodies at Piano Adventures Level 1 level (C and G 5-finger positions) --- */
+const SONGS_C=[
+ {id:'lola',t:'Lola\'s Walk 🐶',n:[['C4',1],['D4',1],['E4',1],['F4',1],['G4',2],['G4',2],['F4',1],['E4',1],['D4',1],['C4',1],['C4',4]]},
+ {id:'beach',t:'Beach Waves 🏖️',n:[['E4',1],['D4',1],['C4',1],['D4',1],['E4',1],['E4',1],['E4',2],['D4',1],['D4',1],['E4',1],['D4',1],['C4',4]]},
+ {id:'bow',t:'Jiu-jitsu Bow 🥋',n:[['G4',1],['E4',1],['C4',2],['G4',1],['E4',1],['C4',2],['D4',1],['E4',1],['F4',1],['D4',1],['C4',4]]},
+ {id:'stars',t:'Camping Stars ⛺',n:[['C4',1],['E4',1],['G4',2],['G4',1],['E4',1],['C4',2],['D4',1],['F4',1],['E4',1],['D4',1],['C4',4]]},
+ {id:'train',t:'Tokyo Train 🚄',n:[['C4',1],['C4',1],['D4',1],['D4',1],['E4',1],['E4',1],['F4',1],['F4',1],['G4',4]]},
+ {id:'flip',t:'Gymnastics Flip 🤸',n:[['C4',1],['E4',1],['D4',1],['F4',1],['E4',1],['G4',1],['G4',2],['F4',1],['D4',1],['E4',1],['C4',1],['C4',4]]},
+ {id:'boat',t:'Azores Boat ⛵',n:[['G4',2],['F4',1],['E4',1],['D4',2],['E4',2],['F4',1],['E4',1],['D4',1],['C4',1],['C4',4]]},
+ {id:'band',t:'Marching Band 🥁',n:[['C4',1],['C4',1],['G4',2],['E4',1],['E4',1],['C4',2],['D4',1],['E4',1],['F4',1],['D4',1],['C4',4]]}];
+/* Half-Time Show – notes only, from Gabi's own lesson book (p.19), for her home study. RH melody + the two LH notes; 'R' = rest */
+const HT={id:'halftime',t:'Half-Time Show 📖 (book p.19)',book:1,pos:'F 5-finger position · RH thumb on F, LH thumb on middle C',n:[['C4',1],['C4',1],['F4',1],['A4',1],['C5',4],['A4',1],['A4',1],['A4',1],['F4',1],['A4',2],['A4',2],
+ ['C4',1],['C4',1],['F4',1],['A4',1],['C5',4],['A4',1],['A4',1],['F4',1],['A4',1],['F4',4],
+ ['C5',2],['A4',1],['R',1],['C5',2],['A4',1],['R',1],['C5',1],['C5',2],['C5',1],['F4',2],['F4',1],['R',1]]};
+const HT_G={id:'halftime-g',t:'Half-Time Show in G 🏠 (homework)',book:1,pos:'G 5-finger position · one step higher: RH thumb on G, LH thumb on D',n:HT.n.map(([n,d])=>[n==='R'?'R':upN(n,1),d])};
+const SONGS=[HT,HT_G].concat(SONGS_C).concat(SONGS_C.slice(0,5).map(s=>({id:s.id+'-g',t:s.t.replace(/ (\S+)$/,' (G position) $1'),g:1,n:s.n.map(([n,d])=>[upN(n,4),d])})));
+
+/* --- pitch detection (autocorrelation, ACF2+ method; runs offline in the browser) --- */
+function detectPitch(buf,sr){let n=buf.length,rms=0;for(let i=0;i<n;i++)rms+=buf[i]*buf[i];rms=Math.sqrt(rms/n);if(rms<.012)return [-1,rms];
+ let r1=0,r2=n-1;const th=.2;for(let i=0;i<n/2;i++)if(Math.abs(buf[i])<th){r1=i;break}for(let i=1;i<n/2;i++)if(Math.abs(buf[n-i])<th){r2=n-i;break}
+ const b=buf.slice(r1,r2);n=b.length;const c=new Float32Array(n);for(let i=0;i<n;i++){let sum=0;for(let j=0;j<n-i;j++)sum+=b[j]*b[j+i];c[i]=sum}
+ let d=0;while(d<n-1&&c[d]>c[d+1])d++;let mv=-1,mp=-1;for(let i=d;i<n;i++)if(c[i]>mv){mv=c[i];mp=i}if(mp<1)return [-1,rms];let T=mp;const x1=c[T-1],x2=c[T],x3=c[T+1]||0;const a=(x1+x3-2*x2)/2,bb=(x3-x1)/2;if(a)T=T-bb/(2*a);return [sr/T,rms]}
+
+function scrPiano(){const act=R.act||'pn-play',song=SONGS.find(s=>s.id===R.lv)||SONGS[0],A=ACT[act];R.tab='hob';R.inLesson=0;
+ const N=song.n.filter(x=>x[0]!=='R');let i=0,cls={},wrongs=0,done=false,mic=null,lastOk=0,lastBad=0,stab={m:-1,k:0},lastAcc=-1,rmsMin=1;
+ const pos=song.pos||(song.g?'G 5-finger position · right hand thumb on G':'C 5-finger position · right hand thumb on middle C');
+ const keys=['C4','D4','E4','F4','G4','A4','B4','C5','D5','E5'];
+ frame(`🎹 ${song.t}`,`<div class="card pcard"><div class="sub" style="margin:0 0 6px">${pos}</div><div id="stf"></div><div class="pst" id="pst">Tap <b>🔊 Hear it</b>, then <b>🎤 Listen to me</b> and play the purple note on your piano.</div></div>
+ <div class="hint"><button class="btn wht" id="demo" style="flex:1">🔊 Hear it</button><button class="btn pur" id="mic" style="flex:1">🎤 Listen to me</button></div>
+ <div class="meter"><span id="heard">🎵 –</span></div>
+ <h3>No piano nearby? Tap the keys</h3><div class="kb">${keys.map(k=>`<button data-k="${k}"><small>${k[0]}</small></button>`).join('')}</div>`);
+ const draw=()=>{const W=8,a=Math.max(0,Math.min(i-2,N.length-W));const c={};for(const k in cls)if(k>=a&&k<a+W)c[k-a]=cls[k];$('#stf').innerHTML=staffSvg(N.slice(a,a+W),{hl:done?-1:i-a,cls:c})+`<div class="sub" style="margin:4px 0 0;text-align:center">Note ${Math.min(i+1,N.length)} of ${N.length}</div>`};draw();
+ const say=h=>{$('#pst').innerHTML=h};
+ const finish=()=>{done=true;stopMic();draw();const st=wrongs===0?3:wrongs<=3?2:1;const xp=20+(st===3?10:0);addXP(xp);const k=act+':'+song.id;S.plays[k]=(S.plays[k]||0)+1;S.best[k]=Math.max(S.best[k]||0,st);save();const pm=pathDone(act,song.id,st);logRound(k,N.length,wrongs);award('first');checkBadges();confetti();sfx.win();window.KidReward&&KidReward.done();
+  setTimeout(()=>modal(`<div style="font-size:60px">🎹🏆</div><h2>You played ${song.t}!</h2>${starsHtml(st)}<p class="xp" style="color:var(--pur);font-weight:900">+${xp} XP</p><p class="sub">Wrong notes: ${wrongs}</p><p class="proud">💖 Mummy and Daddy are so proud of you!</p>${pm}`,[['Play again','pur',()=>go('piano',{act,lv:song.id})],['Done','',()=>go('levels',{act})]]),500)};
+ const check=(name)=>{if(done)return;const exp=N[i][0];const now=Date.now();
+  if(name[0]===exp[0]&&name.length===2||name===exp){cls[i]='ok';track(true,act);i++;lastOk=now;draw();if(i>=N.length)return finish();say(`✅ <b>${exp[0]}</b> – great! Next: the purple note.`);return}
+  if(now-lastOk<350||now-lastBad<900)return;lastBad=now;wrongs++;track(false,act);
+  const dE=dIdx(exp),pc=name.replace(/\d/,'');let why;if(pc.includes('♯'))why=`You played a black key (${pc}). This song only uses white keys.`;else{const dN=NL.indexOf(pc[0])-NL.indexOf(exp[0]);why=`You played <b>${pc}</b>. The purple note is <b>${exp[0]}</b> – ${dN>0?'go '+(Math.abs(dN)===1?'one step':Math.abs(dN)+' steps')+' DOWN (left)':'go '+(Math.abs(dN)===1?'one step':Math.abs(dN)+' steps')+' UP (right)'}.`}
+  say(`❌ ${why} <br><small>Tip: ${dE%2===0?'this note sits ON a line':'this note sits in a SPACE'} – read it, then play.</small>`);sfx.bad()};
+ app.querySelectorAll('.kb [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;piano(m2f(n2midi(k)),0,.8);check(k)});
+ $('#demo').onclick=()=>{let t=0;song.n.forEach(([n,d])=>{if(n!=='R')piano(m2f(n2midi(n)),t,Math.min(1.2,d*.45));t+=d*.45})};
+ const stopMic=()=>{if(mic){clearInterval(mic.t);mic.s.getTracks().forEach(x=>x.stop());try{mic.ac.close()}catch(e){}mic=null;const b=$('#mic');if(b){b.textContent='🎤 Listen to me';b.classList.remove('red')}}};
+ R.cleanup=stopMic;
+ $('#mic').onclick=async()=>{if(mic){stopMic();say('🎤 Microphone off.');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say('🎤 The microphone does not work here. Open the app from the website link, or tap the keys below.');return}
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const ac=new (window.AudioContext||window.webkitAudioContext)();const src=ac.createMediaStreamSource(s);const an=ac.createAnalyser();an.fftSize=2048;src.connect(an);const buf=new Float32Array(an.fftSize);
+   mic={s,ac,an};$('#mic').textContent='⏹ Stop listening';$('#mic').classList.add('red');say('👂 I am listening… play the purple note!');
+   mic.t=setInterval(()=>{an.getFloatTimeDomainData(buf);const [f,rms]=detectPitch(buf,ac.sampleRate);rmsMin=Math.min(rmsMin,rms);
+    if(f<0||f<60||f>1400){stab={m:-1,k:0};if(rms<.012)lastAcc=-1;$('#heard').textContent='🎵 –';return}
+    const m=Math.round(69+12*Math.log2(f/440));const nm=PCN[m%12]+(Math.floor(m/12)-1);$('#heard').innerHTML=`🎵 I hear: <b>${PCN[m%12]}</b>`;
+    if(m===stab.m)stab.k++;else stab={m,k:1};
+    if(stab.k===3&&(m!==lastAcc||rms>rmsMin*1.8)){lastAcc=m;rmsMin=rms;check(nm)}},70)}
+  catch(e){say('🎤 Please allow the microphone (tap Allow). Or tap the keys below.')}}}
+
+/* --- quiz banks --- */
+function pnNoteQ(lv){const pools={easy:[['treble',['C4','D4','E4','F4','G4']]],med:[['bass',['C3','D3','E3','F3','G3']],['treble',['C4','D4','E4','F4','G4']]],hard:[['treble',['G4','A4','B4','C5','D5']],['bass',['C3','D3','E3','F3','G3','A3','B3','C4']]]};
+ const[clef,ns]=pick(pools[lv]);const n=pick(ns);const d=dIdx(n),base=clef==='treble'?30:18,onLine=(d-base)%2===0;
+ const opts=shuf([...new Set([n[0],...shuf('CDEFGAB'.split('').filter(x=>x!==n[0])).slice(0,3)])]);
+ const why=n==='C4'?'Middle C sits on its own little ledger line '+(clef==='treble'?'below the treble staff.':'above the bass staff.'):`It sits ${onLine?'on a line':'in a space'} – ${clef==='treble'?'treble clef (right hand)':'bass clef (left hand)'}. Count up from ${clef==='treble'?'E on the bottom line':'G on the bottom line'}: ${clef==='treble'?'E-F-G-A-B-C-D-E-F':'G-A-B-C-D-E-F-G-A'}.`;
+ return {type:'mc',prompt:`What is the name of this note? <small class="sub">(${clef==='treble'?'treble clef · right hand':'bass clef · left hand'})</small>`,show:staffSvg([[n,4]],{clef}),options:opts.map(t=>({t})),answer:n[0],explain:`It is <b>${n[0]}</b>. ${why}`}}
+const PN_TH=[
+ ['How many beats does a <b>quarter note</b> ♩ get in 4/4?',['1','2','3','4'],'A quarter note = 1 beat. Count “1”.'],
+ ['How many beats does a <b>half note</b> get?',['2','1','3','4'],'A half note (hollow with a stem) = 2 beats: “1-2”.'],
+ ['How many beats does a <b>whole note</b> get?',['4','2','3','1'],'A whole note (hollow, no stem) = 4 beats: “1-2-3-4”.'],
+ ['In <b>4/4</b> time, how many beats are in each measure?',['4','3','2','5'],'The top number 4 = four beats in every measure.'],
+ ['In <b>3/4</b> time, how many beats are in each measure?',['3','4','2','6'],'The top number tells the beats: 3/4 = three beats.'],
+ ['What does <b>mf</b> mean?',['moderately loud','very soft','very fast','stop'],'mf = mezzo forte = moderately loud (Half-Time Show starts mf!).'],
+ ['What does <b>f</b> (forte) mean?',['loud','soft','slow','repeat'],'f = forte = loud. RAH-RAH!'],
+ ['What does <b>p</b> (piano) mean?',['soft','loud','fast','stop'],'p = piano = soft. The piano is named after soft AND loud: pianoforte.'],
+ ['What does a <b>repeat sign</b> 𝄇 tell you?',['Play the music again','Stop playing','Play softly','Play faster'],'Two dots before a double bar = go back and play it again.'],
+ ['A curved line joining <b>two notes on the SAME key</b> is a…',['tie','slur','rest','clef'],'A tie joins the same note: hold it, don\'t play it again.'],
+ ['A curved line over <b>different notes</b> means play them…',['smoothly connected (legato)','very short','very loud','one at a time with gaps'],'That is a slur – play legato, smooth and connected.'],
+ ['Which hand usually plays the <b>treble clef</b>?',['right hand','left hand','both feet','no hand'],'Treble clef = high notes = right hand.'],
+ ['Which hand usually plays the <b>bass clef</b>?',['left hand','right hand','thumb only','no hand'],'Bass clef = low notes = left hand.'],
+ ['In C 5-finger position, which finger plays <b>middle C</b> in the right hand?',['1 (thumb)','5 (pinky)','3 (middle)','2'],'RH thumb (finger 1) on middle C, then D=2, E=3, F=4, G=5.'],
+ ['In C 5-finger position (right hand), finger <b>5</b> plays…',['G','C','E','A'],'1-2-3-4-5 = C-D-E-F-G. Finger 5 plays G.'],
+ ['In G 5-finger position (right hand), finger <b>1</b> plays…',['G','C','D','A'],'G position: thumb on G, then A-B-C-D.'],
+ ['Moving from one key to the very next key (C to D) is a…',['step','skip','leap of 5','rest'],'Next-door keys = a step (line to space on the staff).'],
+ ['C to E (skipping D) is a…',['skip','step','repeat','tie'],'Skipping a key = a skip (line to line, or space to space).'],
+ ['A <b>quarter rest</b> 𝄽 means…',['be silent for 1 beat','play loud','hold for 4 beats','repeat'],'Rests are silent beats – count them!'],
+ ['<b>Transpose</b> means…',['play the same tune starting on a different note','play it backwards','play only the left hand','play very fast'],'Like the Half-Time Show homework: same tune, moved to the G 5-finger position.'],
+ ['Half note + half note = how many beats?',['4','2','3','1'],'2 + 2 = 4 beats: a full measure in 4/4.'],
+ ['Quarter + quarter + half = how many beats?',['4','3','2','5'],'1 + 1 + 2 = 4 beats.'],
+ ['Which way do you move on the keyboard to go <b>higher</b>?',['to the right','to the left','up off the piano','down to the floor'],'High notes are on the right, low notes on the left.'],
+ ['Good piano posture means…',['curved fingers, relaxed shoulders','flat fingers, tight shoulders','sitting very far away','crossed legs on the bench'],'Curve your fingers like holding a bubble!']];
+function pnThQ(lv){if(lv!=='easy'&&Math.random()<.45){const s=pick(SONGS_C.slice(0,5));const part=s.n.slice(0,4).map(x=>x[0][0]);const ans=part.map(l=>NL[(NL.indexOf(l)+4)%7]);const wrong1=part.map(l=>NL[(NL.indexOf(l)+1)%7]),wrong2=part.slice().reverse(),wrong3=part.map(l=>NL[(NL.indexOf(l)+2)%7]);
+  const opts=[...new Set([ans,wrong1,wrong2,wrong3].map(x=>x.join('–')))];while(opts.length<4)opts.push(shuf(ans).join('–'));
+  return {type:'mc',prompt:`Transpose it! <b>${s.t}</b> starts <b>${part.join('–')}</b> in C position. Move it to the <b>G 5-finger position</b>. What do you play?`,options:shuf([...new Set(opts)]).slice(0,4).map(t=>({t})),answer:ans.join('–'),explain:`In G position every note moves up 5 letters: C→G, D→A, E→B, F→C, G→D. So ${part.join('–')} becomes ${ans.join('–')}.`}}
+ const[q,o,e]=pick(PN_TH);return {type:'mc',prompt:q,options:shuf(o).map(t=>({t})),answer:o[0],explain:e}}
+
+const JJ=[
+ ['How many points for a <b>takedown</b>?',['2','3','4','1'],'Takedown = 2 points (like on your academy scoreboard).'],
+ ['How many points for a <b>sweep</b>?',['2','3','4','0'],'Sweep from guard to the top = 2 points.'],
+ ['How many points for <b>knee on belly</b>?',['2','3','4','1'],'Knee on belly = 2 points.'],
+ ['How many points for <b>passing the guard</b>?',['3','2','4','1'],'Pass guard = 3 points.'],
+ ['How many points for the <b>mount</b>?',['4','2','3','1'],'Mount = 4 points – the top score!'],
+ ['How many points for <b>back control</b> (back mount)?',['4','2','3','0'],'Back control with hooks in = 4 points.'],
+ ['How many points for <b>pulling guard</b>?',['0 – no points','2','3','4'],'Pulling guard gives no points – it just starts the fight from your guard.'],
+ ['A <b>double leg</b> is a…',['takedown','submission','escape','guard'],'Double leg: grab BOTH legs and drive forward to take them down.'],
+ ['In a double leg, you grab…',['both of the legs','one arm','the belt only','the collar'],'Double = two legs. Head up, back straight, drive through.'],
+ ['In the <b>mount</b>, you sit…',['on the partner\'s belly, knees on the mat','behind them','between their legs','next to them'],'Mount: sit on top, knees down, balance with your hands and hips.'],
+ ['In <b>back mount</b> (back control), your legs are…',['hooks inside their thighs','crossed on their belly','on the mat far away','straight up'],'Hooks in, chest to back – and never cross your feet!'],
+ ['<b>Side control</b> is when you are…',['chest to chest, across their body','sitting on their back','under them','standing'],'Side control: across their chest, heavy hips, controlling head and hips.'],
+ ['An <b>armbar</b> attacks the…',['elbow','knee','ankle','neck'],'Armbar straightens the elbow – partners tap early!'],
+ ['The <b>americana</b> is a lock on the…',['shoulder (bent arm, like an L)','knee','ankle','wrist only'],'Americana: bent arm shaped like an L, “paint the floor” – a shoulder lock.'],
+ ['The <b>upa</b> is an escape from…',['mount','guard','standing','back control'],'Upa = bridge and roll to escape the mount.'],
+ ['In the upa, you trap the arm and the foot on…',['the SAME side','opposite sides','no side','your own leg'],'Trap arm + foot on the same side, then bridge and roll that way.'],
+ ['When your partner taps, you…',['let go right away','squeeze harder','keep going','laugh'],'A tap means STOP immediately. Safety and respect first!'],
+ ['If a lock hurts, you should…',['tap early','wait','scream only','pull away fast'],'Tap early – training is about learning, not getting hurt.'],
+ ['<b>Pulling guard</b> means…',['sitting down and pulling the partner into your guard','running away','jumping on their back','a takedown'],'You sit to your guard (legs in front) to start from the bottom.'],
+ ['Before stepping on the mat, a jiu-jitsu student…',['bows','runs','shouts','eats'],'We bow to show respect. Oss!'],
+ ['Your belt is white with 2 stripes. How many stripes usually come before the next belt?',['4','2','10','1'],'Usually 4 stripes, then the next belt (kids: grey).'],
+ ['Which position gives MORE points?',['mount (4)','sweep (2)','takedown (2)','knee on belly (2)'],'Mount = 4 points.'],
+ ['Gabi sweeps (2) and then passes the guard (3). How many points?',['5','4','6','3'],'2 + 3 = 5 points.'],
+ ['A takedown (2), then mount (4). Total?',['6','5','4','8'],'2 + 4 = 6 points.'],
+ ['Good jiu-jitsu hygiene means…',['clean gi, short nails, clean feet','dirty gi','long nails','shoes on the mat'],'Clean gi, short nails and clean feet keep everyone safe.']];
+const JJ_STEPS=[['The upa escape (from mount)',['Trap their arm','Trap their foot on the same side','Bridge your hips up high','Roll over to the trapped side','Finish in their guard']],
+ ['Double leg takedown',['Change levels (bend your knees)','Step in close','Grab both legs','Drive forward with your shoulder','Land on top']],
+ ['Armbar from mount',['Control one arm','Climb high in the mount','Swing your leg over the head','Sit back close to the shoulder','Squeeze knees, lift hips slowly']],
+ ['Getting to back control',['Get behind your partner','Put your chest on their back','Put your hooks in','Control with a seatbelt grip']]];
+const GYM=[
+ ['How many apparatus are there in women\'s artistic gymnastics?',['4','6','2','8'],'Vault, uneven bars, balance beam and floor.'],
+ ['Which is a women\'s apparatus?',['balance beam','pommel horse','rings','parallel bars'],'Beam is for women; pommel horse, rings and parallel bars are men\'s.'],
+ ['How wide is a balance beam?',['10 cm','50 cm','1 metre','2 cm'],'Only 10 cm – about the width of your hand!'],
+ ['What do gymnasts put on their hands for the bars?',['chalk','water','oil','sand'],'Chalk keeps hands dry for a better grip.'],
+ ['In a <b>forward roll</b>, you tuck your…',['chin to your chest','feet out wide','arms behind you','head back'],'Chin in, round back, roll like a ball.'],
+ ['A <b>cartwheel</b> goes…',['hand, hand, foot, foot','foot, foot, hand, hand','head, hand, foot','jump, jump'],'Hand-hand-foot-foot, with straight legs like a wheel.'],
+ ['In a good <b>handstand</b>, your arms are…',['straight, next to your ears','bent','behind your back','on your hips'],'Straight arms by the ears, tight tummy, pointed toes.'],
+ ['A <b>round-off</b> lands on…',['two feet together','one foot','your knees','your hands'],'A round-off finishes with both feet landing together.'],
+ ['A <b>tuck</b> shape is…',['knees pulled to your chest','legs straight and wide','legs straight together, folded','arched back'],'Tuck = small ball; pike = straight legs folded; straddle = legs wide.'],
+ ['A <b>pike</b> shape is…',['legs straight together, body folded','knees to chest','legs wide apart','lying flat'],'Pike: straight legs, fold at the hips.'],
+ ['A <b>straddle</b> is…',['legs straight and wide apart','knees bent','legs crossed','a roll'],'Straddle = legs wide like a V.'],
+ ['Judges take points off for…',['bent knees and flexed feet','pointed toes','a stuck landing','straight arms'],'Pointed toes and straight legs look clean – no deductions.'],
+ ['“<b>Stick the landing</b>” means…',['land and don\'t move your feet','fall down','jump again','land on one hand'],'Land with bent knees and stay still – no steps!'],
+ ['Before and after a routine, gymnasts…',['salute the judges','sit down','run away','clap'],'Arms up to salute the judges at the start and the end.'],
+ ['Why do gymnasts warm up first?',['to get muscles ready and avoid injury','to get tired','to waste time','to cool down'],'Warm muscles stretch better and are safer.'],
+ ['A <b>bridge</b> (backbend) needs…',['hands and feet on the floor, tummy up','tummy on the floor','one hand only','legs crossed'],'Push up into an arch with straight arms.'],
+ ['When you land from a jump, your knees should be…',['slightly bent','locked straight','crossed','wide apart'],'Bent knees absorb the landing.'],
+ ['A <b>split</b> is…',['one leg forward, one leg back, flat on the floor','sitting in a ball','a jump','a roll'],'Front split: legs straight forward and back.'],
+ ['Which apparatus has a run, a springboard and a table?',['vault','beam','floor','bars'],'Vault: sprint, springboard, hands on the table, fly!'],
+ ['Floor routines are done…',['with music','in silence on beam','on the bars','in the pool'],'Women\'s floor routines have music and dance.']];
+const GYM_STEPS=[['Cartwheel',['Stand in a lunge, arms up','Put the first hand down','Put the second hand down','Kick your legs over the top','Land one foot, then the other']],
+ ['Forward roll',['Squat with hands on the mat','Tuck your chin to your chest','Push with your feet','Roll on your round back','Stand up without hands']],
+ ['Handstand',['Stand tall, arms by your ears','Step into a lunge','Place hands on the mat, shoulder width','Kick up and squeeze your legs together','Hold with pointed toes']]];
+const bankQ=(B,{one=1}={})=>{const[q,o,e]=pick(B);return {type:'mc',prompt:q,options:shuf(o).map(t=>({t})),answer:o[0],explain:e,one}};
+const stepsQ=S_=>{const[t,s]=pick(S_);let tl=shuf(s);while(tl.join()===s.join())tl=shuf(s);return {type:'tiles',prompt:`Put the steps in order: <b>${t}</b>`,tiles:tl,answer:s,words:1,arrows:1,explain:s.join(' → ')}};
+function uniq(n,f){const out=[],seen=new Set();let g=0;while(out.length<n&&g++<300){const q=f();const k=q.prompt+(q.show||'');if(seen.has(k))continue;seen.add(k);out.push(q)}return out}
+function genPnNotes(lv,n){return uniq(n,()=>pnNoteQ(lv))}
+function genPnTh(lv,n){return uniq(n,()=>pnThQ(lv))}
+function genJJ(lv,n){if(lv==='steps')return uniq(Math.min(n,JJ_STEPS.length),()=>stepsQ(JJ_STEPS));if(lv==='pts')return uniq(n,()=>bankQ(JJ.slice(0,7).concat(JJ.slice(21,24))));if(lv==='pos')return uniq(n,()=>bankQ(JJ.slice(7,21).concat(JJ.slice(24))));const q=uniq(n-1,()=>bankQ(JJ));q.push(stepsQ(JJ_STEPS));return q}
+function genGym(lv,n){if(lv==='steps')return uniq(GYM_STEPS.length,()=>stepsQ(GYM_STEPS));const q=uniq(n-1,()=>bankQ(GYM));q.push(stepsQ(GYM_STEPS));return q}
+
 const ACT={
  'ar-listen':{w:'ar',n:'Listen & find',ic:'👂',sub:'Hear a letter, tap it',lv:LANGLV,len:8,gen:genArListen},
  'ar-trace':{w:'ar',n:'Trace & write',ic:'✍️',sub:'Write letters with your finger',lv:LANGLV.concat([{id:'words',name:'Short words',sub:'قمر  جمل  شمس',ar:1}]),len:5,gen:genArTrace},
@@ -651,7 +833,12 @@ const ACT={
  'code-if':{w:'code',n:'If / else',ic:'🔀',sub:'Make the computer choose',lv:CLV,len:8,gen:genIf},
  'code-pattern':{w:'code',n:'Patterns',ic:'🔷',sub:'Spot the rule – what comes next?',lv:CLV,len:8,gen:genPattern},
  'code-algo':{w:'code',n:'Algorithms',ic:'📋',sub:'Put the steps in the right order',lv:[{id:'easy',name:'Level 1 · 4 steps',ic:'🟢'},{id:'hard',name:'Level 2 · 5–6 steps',ic:'🔴'}],len:5,gen:genAlgo},
- 'code-vars':{w:'code',n:'Variables',ic:'📦',sub:'Boxes that store numbers',lv:CLV,len:8,gen:genVars}
+ 'code-vars':{w:'code',n:'Variables',ic:'📦',sub:'Boxes that store numbers',lv:CLV,len:8,gen:genVars},
+ 'pn-play':{w:'hob',n:'Play piano (I listen!)',ic:'🎹',sub:'Play on your real piano – I hear and correct you',lv:SONGS.map(x=>({id:x.id,name:x.t,ic:x.book?'📖':'🎵',sub:x.book?'From your lesson book':x.g?'G 5-finger position':'C 5-finger position'})),screen:'piano'},
+ 'pn-notes':{w:'hob',n:'Read the notes',ic:'🎼',sub:'Name notes on the treble & bass staff',lv:CLV,len:8,gen:genPnNotes},
+ 'pn-theory':{w:'hob',n:'Music theory',ic:'🎵',sub:'Beats, dynamics, 5-finger positions, transposing',lv:CLV,len:8,gen:genPnTh},
+ 'jj':{w:'hob',n:'Jiu-jitsu',ic:'🥋',sub:'Points, positions, submissions & escapes',lv:[{id:'pts',name:'Points & scoreboard',ic:'🔢'},{id:'pos',name:'Positions & moves',ic:'🤼'},{id:'steps',name:'Step by step',ic:'👣'},{id:'mix',name:'Mixed challenge',ic:'🏆'}],len:8,gen:genJJ},
+ 'gym':{w:'hob',n:'Gymnastics',ic:'🤸',sub:'Apparatus, shapes, skills & judging',lv:[{id:'skills',name:'Gymnastics quiz',ic:'🤸'},{id:'steps',name:'Step by step',ic:'👣'}],len:8,gen:genGym}
 };
 
 /* ================= BADGES ================= */
@@ -696,8 +883,8 @@ function frame(title,body,{nav=true,home=true}={}){const tab=R.tab||'home';const
  $('#homeBtn').onclick=()=>{if(R.inLesson){modal('<h2>Leave this lesson?</h2><p>Your progress in this round will be lost.</p>',[['Keep going','pur'],['Leave','red',()=>{R.inLesson=0;go('home')}]])}else go('home')};
  $('#sndBtn').onclick=()=>{S.sound=!S.sound;save();$('#sndBtn').textContent=S.sound?'🔊':'🔇';if(!S.sound&&hasTTS)speechSynthesis.cancel()};
  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));window.scrollTo(0,0)}
-function go(scr,p={}){clearFoot();if(hasTTS)speechSynthesis.cancel();R=Object.assign({scr},p);R.tab=['home','ar','fr','rev','code','me'].includes(scr)?scr:R.tab||tabOf(p.act);
- ({home:scrHome,ar:()=>scrWorld('ar'),fr:()=>scrWorld('fr'),rev:()=>scrWorld('rev'),code:()=>scrWorld('code'),path:scrPath,me:scrMe,levels:scrLevels,letters:scrLetters,letter:scrLetter,frwords:scrFrWords,fralpha:scrFrAlpha,robot:scrRobot})[scr]()}
+function go(scr,p={}){if(R&&R.cleanup){try{R.cleanup()}catch(e){}}clearFoot();if(hasTTS)speechSynthesis.cancel();R=Object.assign({scr},p);R.tab=['home','ar','fr','rev','code','me'].includes(scr)?scr:R.tab||tabOf(p.act);
+ ({home:scrHome,ar:()=>scrWorld('ar'),fr:()=>scrWorld('fr'),rev:()=>scrWorld('rev'),code:()=>scrWorld('code'),hob:()=>scrWorld('hob'),piano:scrPiano,path:scrPath,me:scrMe,levels:scrLevels,letters:scrLetters,letter:scrLetter,frwords:scrFrWords,fralpha:scrFrAlpha,robot:scrRobot})[scr]()}
 const tabOf=a=>a?(ACT[a]?ACT[a].w:'home'):'home';
 function bestOf(act){const ks=Object.keys(S.best).filter(k=>k.startsWith(act+':'));return ks.length?Math.max(...ks.map(k=>S.best[k])):0}
 function scrHome(){const pct=Math.min(100,S.dayxp/GOAL*100);const la=S.lastAct&&ACT[S.lastAct.act];
@@ -709,17 +896,19 @@ function scrHome(){const pct=Math.min(100,S.dayxp/GOAL*100);const la=S.lastAct&&
  <div class="big2"><button class="world w-ar" data-go="ar"><span class="w1 ar">أ ب ت</span><span><span class="w2">Arabic</span><br><span class="w3">Letters, sounds, words</span></span></button>
  <button class="world w-fr" data-go="fr"><span class="w1">Aa Éé</span><span><span class="w2">French</span><br><span class="w3">Léo et Théo words</span></span></button></div>
  <h3>Code & logic</h3><div class="big2" style="margin-top:0"><button class="world w-code" data-go="code"><span class="w1">🤖 🔁 🐞</span><span><span class="w2">Code Lab</span><br><span class="w3">Robots, loops, bugs, if/else, patterns – think like a programmer!</span></span></button></div>
+ <h3>My hobbies</h3><div class="big2" style="margin-top:0"><button class="world w-hob" data-go="hob"><span class="w1">🎹 🥋 🤸</span><span><span class="w2">Music & sports</span><br><span class="w3">Play piano (I listen!), jiu-jitsu and gymnastics</span></span></button></div>
  <h3>Exam revision</h3><div class="grid">${Object.entries(ACT).filter(([,a])=>a.w==='rev').map(([k,a])=>`<button class="tile" data-act="${k}"><span class="ic">${a.ic}</span><span class="nm">${a.n}</span>${starsHtml(bestOf(k))}</button>`).join('')}</div>`);
  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  app.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>openAct(b.dataset.act));
  if(la)$('#cont').onclick=()=>startLesson(S.lastAct.act,S.lastAct.lv)}
 function openAct(k){const a=ACT[k];if(a.lv.length===1&&!a.screen&&a.w!=='rev')startLesson(k,a.lv[0].id);else go('levels',{act:k})}
-function scrWorld(w){const T={ar:'Arabic ع',fr:'French 🇫🇷',rev:'Exam revision 📚',code:'Code Lab 💻'}[w];let top='';
- if(['ar','fr','code'].includes(w))top+=planRow(w);
+function scrWorld(w){const T={ar:'Arabic ع',fr:'French 🇫🇷',rev:'Exam revision 📚',code:'Code Lab 💻',hob:'Music & sports 🎹🥋'}[w];let top='';
+ if(['ar','fr','code','hob'].includes(w))top+=planRow(w);
+ if(w==='hob')top+=`<div class="card intro">${lola(64)}<div><div style="font-weight:900;font-size:18px">Piano, jiu-jitsu & gymnastics!</div><div class="sub" style="margin:4px 0 0">🎹 Put the tablet on your piano, tap <b>🎤 Listen to me</b> and play – I tell you if the note is right. 🥋 White belt, 2 stripes: learn the points and moves. 🤸 Learn your gymnastics skills.</div></div></div>`;
  if(w==='code')top+=`<div class="card intro">${lola(64)}<div><div style="font-weight:900;font-size:18px">Think like a programmer!</div><div class="sub" style="margin:4px 0 0">Programmers plan <b>sequences</b>, use <b>loops</b> to repeat, make choices with <b>if / else</b>, store numbers in <b>variables</b> and <b>debug</b> mistakes. Start with Level 1 in each game.</div></div></div>`;
  if(w==='ar')top+=`<button class="row" id="lx"><span class="ic ar" style="font-size:30px">أ ب</span><span class="tx"><span class="nm">Meet the 28 letters</span><br><span class="sb">See, hear and learn every letter · ${S.traced.length}/28 traced</span></span><span style="font-size:24px">›</span></button><div class="tip">💡 Arabic is written from <b>right ➡️ to left ⬅️</b>. Most letters join to the next one, and change shape at the start, middle and end of a word.</div>`;
  if(w==='fr')top+=`<div class="big2" style="margin-top:0"><button class="row" id="fa"><span class="ic">🔤</span><span class="tx"><span class="nm">L'alphabet</span><br><span class="sb">Letters & accents</span></span></button><button class="row" id="fw"><span class="ic">🃏</span><span class="tx"><span class="nm">Word cards</span><br><span class="sb">Tap to hear</span></span></button></div>`;
- frame(T,top+`<h3>${w==='rev'?'Choose a subject':w==='code'?'Coding games':'Games'}</h3><div class="list">${Object.entries(ACT).filter(([,a])=>a.w===w).map(([k,a])=>`<button class="row" data-act="${k}"><span class="ic">${a.ic}</span><span class="tx"><span class="nm">${a.n}</span><br><span class="sb ${/[؀-ۿ]/.test(a.sub)?'ar':''}">${a.sub}</span></span>${starsHtml(bestOf(k))}</button>`).join('')}</div>`);
+ frame(T,top+`<h3>${w==='rev'?'Choose a subject':w==='code'?'Coding games':w==='hob'?'Practise':'Games'}</h3><div class="list">${Object.entries(ACT).filter(([,a])=>a.w===w).map(([k,a])=>`<button class="row" data-act="${k}"><span class="ic">${a.ic}</span><span class="tx"><span class="nm">${a.n}</span><br><span class="sb ${/[؀-ۿ]/.test(a.sub)?'ar':''}">${a.sub}</span></span>${starsHtml(bestOf(k))}</button>`).join('')}</div>`);
  app.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>openAct(b.dataset.act));
  if(w==='ar')$('#lx').onclick=()=>go('letters');if(w==='fr'){$('#fa').onclick=()=>go('fralpha');$('#fw').onclick=()=>go('frwords',{t:'animaux'})}}
 function scrLevels(){const a=ACT[R.act];const sj=subjOf(R.act);frame(a.ic+' '+a.n,`${a.w==='rev'&&paths()[sj]?planRow(sj):''}<p class="sub" style="margin:12px 0 12px">Or choose any level:</p><div class="list">${a.lv.map(l=>`<button class="row" data-lv="${l.id}"><span class="ic ${l.ar?'ar':''}" style="${l.ar?'font-size:22px':''}">${l.ic||(l.ar?'ع':'⭐')}</span><span class="tx"><span class="nm">${l.name}</span>${l.sub?`<br><span class="sb ${l.ar?'ar':''}" style="${l.ar?'font-size:18px;direction:rtl;display:inline-block':''}">${l.sub}</span>`:''}</span>${starsHtml(S.best[R.act+':'+l.id]||0)}</button>`).join('')}</div>`);
@@ -840,7 +1029,7 @@ function track(ok,act){act=act||(L&&L.act)||'other';const st=S.stats||(S.stats={
  const d=st.days[t]||(st.days[t]={ok:0,bad:0});const a=st.act[act]||(st.act[act]={ok:0,bad:0});if(ok){d.ok++;a.ok++}else{d.bad++;a.bad++}
  if(L&&L.act===act&&R.inLesson){ok?L.ok++:L.bad++}
  const ks=Object.keys(st.days);if(ks.length>90){ks.sort((x,y)=>new Date(x)-new Date(y)).slice(0,ks.length-90).forEach(k=>delete st.days[k])}save()}
-const GRP={ar:'ع Arabic',fr:'🇫🇷 French',code:'💻 Code Lab'};
+const GRP={ar:'ع Arabic',fr:'🇫🇷 French',code:'💻 Code Lab',hob:'🎹 Music & sports'};
 function grpOf(a){const A=ACT[a];if(!A)return null;return A.w==='rev'?A.ic+' '+A.n:GRP[A.w]}
 const pct=v=>v.ok+v.bad?Math.round(v.ok/(v.ok+v.bad)*100)+'%':'–';
 function mumStats(){const st=S.stats||{days:{},act:{}};const d0=(st.days||{})[today()]||{ok:0,bad:0};
@@ -993,7 +1182,7 @@ function insights(){const R_=S.rounds||{};const avg=a=>a.reduce((x,y)=>x+y,0)/a.
  ${miss.length?`<h4 style="margin-top:12px">❌ Recent mistakes</h4>${miss.map(m=>`<div class="lrow miss"><span>${m.q}</span><b>✔ ${m.a||'–'}</b></div>`).join('')}`:''}</div>`}
 
 /* ================= MONTH PLAN (4-week path per subject) ================= */
-const SUBJ=[['ar','Arabic','ع'],['fr','French','🇫🇷'],['maths','Maths','🧮'],['english','English','📚'],['science','Science','🔬'],['code','Code Lab','💻'],['uae','UAE Social Studies','🇦🇪'],['hum','Humanities','🌍'],['comp','Computing','🖥️']];
+const SUBJ=[['ar','Arabic','ع'],['fr','French','🇫🇷'],['maths','Maths','🧮'],['english','English','📚'],['science','Science','🔬'],['code','Code Lab','💻'],['hob','Music & sports','🎹'],['uae','UAE Social Studies','🇦🇪'],['hum','Humanities','🌍'],['comp','Computing','🖥️']];
 function buildPaths(){const P={};
  const ar=[];AR_GROUPS.filter(g=>g.id!=='all').forEach(g=>ar.push(['ar-listen',g.id],['ar-trace',g.id],['ar-forms',g.id],['ar-harakat',g.id],['ar-read',g.id]));ar.push(['ar-build','all'],['ar-trace','words'],['ar-listen','all'],['ar-read','all']);P.ar=ar;
  const fr=[];Object.keys(FR).forEach((t,i)=>{fr.push(['fr-listen',t],['fr-read',t],[i%2?'fr-trace':'fr-spell',t]);if(i%2)fr.push(['fr-talk','all'])});fr.push(['fr-read','mix']);P.fr=fr;
@@ -1002,6 +1191,10 @@ function buildPaths(){const P={};
  P.science=[].concat(...[0,1,2,3].map(()=>['food','chain','hab','env','mix'])).map(l=>['science',l]);
  P.code=[].concat(...['easy','med','hard'].map(d=>[['code-robot',d],['code-algo',d==='easy'?'easy':'hard'],['code-pattern',d],['code-if',d],['code-loops',d],['code-vars',d],['code-debug',d]]));
  ['uae','hum','comp'].forEach(k=>P[k]=Array(12).fill(0).map(()=>[k,'all']));
+ P.hob=[['pn-notes','easy'],['pn-play','halftime'],['jj','pts'],['pn-theory','easy'],['pn-play','lola'],['gym','skills'],
+  ['pn-play','halftime-g'],['jj','pos'],['pn-notes','med'],['pn-play','beach'],['gym','steps'],['pn-theory','med'],
+  ['pn-play','halftime'],['jj','steps'],['pn-play','bow'],['pn-notes','hard'],['pn-play','train-g'],['gym','skills'],
+  ['pn-theory','hard'],['pn-play','halftime-g'],['jj','mix'],['pn-play','flip'],['pn-play','stars-g'],['gym','steps']];
  return P}
 let PATHS=null;const paths=()=>PATHS||(PATHS=buildPaths());
 const subjOf=a=>{const A=ACT[a];return A?(A.w==='rev'?a:A.w):null};
