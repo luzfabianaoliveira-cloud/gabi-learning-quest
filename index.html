@@ -277,6 +277,19 @@ h3{font-size:12.5px;text-transform:uppercase;letter-spacing:1.4px;font-weight:90
 .kb button:active{background:#ede4ff;transform:translateY(2px)}
 .btn.red{background:#e11d48;color:#fff}
 .fbsay{display:inline-block;margin:6px 6px 0 0;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:14px;color:var(--pur)}
+/* unslop polish (heydamir/unslop, CC BY 4.0, Damir Sokolovsky) – kid-friendly polish mode */
+h3{font-size:15px;text-transform:none;letter-spacing:0;font-weight:700;color:#5b4a80;margin:28px 4px 12px}
+.world{border-bottom:4px solid rgba(0,0,0,.18);box-shadow:0 2px 8px -4px rgba(46,16,101,.25);border-radius:20px;padding:16px 20px;min-height:136px}
+.world:before,.world:after{display:none}
+.world:hover{transform:none;box-shadow:0 2px 8px -4px rgba(46,16,101,.25);filter:brightness(1.04)}
+.world .w2{font-weight:700;font-size:20px}
+.world .w3{font-size:14px;opacity:.9}
+.w-ar{background:#a21caf}.w-fr{background:#4f46e5}.w-code{background:#0f766e}.w-hob{background:#7c3aed}
+.nav{box-shadow:none;border-top:1px solid rgba(46,16,101,.1)}
+.nav button{font-weight:600;transition:color .15s}
+.nav button b{display:flex;align-items:center;justify-content:center;height:32px;min-width:44px;font-size:22px;font-weight:700;line-height:1}
+.nav button.on b{transform:none;background:#efe7ff;border-radius:10px;padding:0 10px}
+.nav button svg{display:block}
 </style></head>
 <body><div id="app"></div>
 <script>
@@ -879,7 +892,7 @@ const LOLA_BAD=['Don\'t worry – read why and try again!','Lola believes in you
 let R={scr:'home'};const app=$('#app');
 function frame(title,body,{nav=true,home=true}={}){const tab=R.tab||'home';const kp=document.querySelector('.kr-pill');if(kp)document.body.appendChild(kp);
  app.innerHTML=`<div class="top"><button class="ibtn" id="homeBtn" aria-label="Home">🏠</button><div class="ttl">${title}</div><div class="chip" title="Streak">🔥${S.streak}</div><div class="chip" title="XP">⭐${S.xp}</div><button class="ibtn" id="sndBtn" aria-label="Sound">${S.sound?'🔊':'🔇'}</button></div><main>${body}</main>`+
- (nav?`<nav class="nav"><div class="in">${[['home','🏠','Home'],['ar','ع','Arabic'],['fr','🇫🇷','French'],['rev','📚','Revise'],['code','💻','Code'],['me','📊','Progress']].map(([k,i,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><b ${k==='ar'?'class="ar"':''}>${i}</b>${l}</button>`).join('')}</div></nav>`:'');
+ (nav?`<nav class="nav"><div class="in">${[['home','<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>','Home'],['ar','ع','Arabic'],['fr','Fr','French'],['rev','<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></svg>','Revise'],['code','<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/></svg>','Code'],['me','<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>','Progress']].map(([k,i,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><b ${k==='ar'?'class="ar"':''}>${i}</b>${l}</button>`).join('')}</div></nav>`:'');
  if(kp)$('.top').insertBefore(kp,$('.top .chip'));app.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>go('path',{sub:b.dataset.plan}));
  $('#homeBtn').onclick=()=>{if(R.inLesson){modal('<h2>Leave this lesson?</h2><p>Your progress in this round will be lost.</p>',[['Keep going','pur'],['Leave','red',()=>{R.inLesson=0;go('home')}]])}else go('home')};
  $('#sndBtn').onclick=()=>{S.sound=!S.sound;save();$('#sndBtn').textContent=S.sound?'🔊':'🔇';if(!S.sound&&hasTTS)speechSynthesis.cancel()};
@@ -889,7 +902,7 @@ function go(scr,p={}){if(R&&R.cleanup){try{R.cleanup()}catch(e){}}clearFoot();if
 const tabOf=a=>a?(ACT[a]?ACT[a].w:'home'):'home';
 function bestOf(act){const ks=Object.keys(S.best).filter(k=>k.startsWith(act+':'));return ks.length?Math.max(...ks.map(k=>S.best[k])):0}
 function scrHome(){const pct=Math.min(100,S.dayxp/GOAL*100);const la=S.lastAct&&ACT[S.lastAct.act];
- frame('Hi Gabriela! 👋',`
+ frame('Hi, Gabriela',`
  ${SCENE}<div class="card hero">${lola(78)}<div style="flex:1"><div style="font-weight:800;font-size:18px">${beltTxt()} · ${S.xp} XP</div><div class="beltrow">${beltSvg(S.xp,130)}<span class="sub" style="margin:0">Next stripe: ${beltOf(S.xp).next} XP</span></div><div class="sub" style="margin:2px 0 0">Daily goal: ${Math.min(S.dayxp,GOAL)} / ${GOAL} XP ${pct>=100?'✅':''}</div><div class="goal"><i style="width:${pct}%"></i></div>${(()=>{const d=((S.stats||{}).days||{})[today()]||{ok:0,bad:0};return `<div class="today"><span>✅ ${d.ok} right today</span><span>❌ ${d.bad} wrong</span></div>`})()}</div></div>
  ${la?`<button class="row" style="margin-top:12px" id="cont"><span class="ic">▶️</span><span class="tx"><span class="nm">Continue: ${la.n}</span><br><span class="sb">${(la.lv.find(l=>l.id===S.lastAct.lv)||{}).name||''}</span></span><span style="font-size:24px">›</span></button>`:''}
  <h3>📅 My month plan</h3>${planHome()}
